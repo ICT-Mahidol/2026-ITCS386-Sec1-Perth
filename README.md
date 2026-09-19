@@ -46,7 +46,7 @@ All of our test classes are kept together in **one new folder**, `fastexcel-mast
 project's own tests in `src/test/java`. There are **10 test classes with 94 test cases** in total.
 
 ```
-fastexcel-master/
+Perth_project1/
 ├── group8-tests/                                  <- ALL of our unit tests
 │   ├── writer/org/dhatim/fastexcel/               <- suites 1-7, 9, 10 (tests for fastexcel-writer)
 │   │   ├── BitMatrixConstructorTest.java          Suite 1  (ACoC)   9 tests
