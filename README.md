@@ -4,7 +4,7 @@
 
 | Item | Value |
 |---|---|
-| **Team members (Group 8)** | Korawit Chantavilaiying, Apinut Cotivongsa, Sarach Islam, Passakorn Piboonmahachotikul |
+| **Team members (Group 8)** | 6688013 Korawit Chantavilaiying, 6688021 Apinut Cotivongsa, 6688030 Sarach Islam, 6688173 Passakorn Piboonmahachotikul |
 | **Project under test** | [dhatim/fastexcel](https://github.com/dhatim/fastexcel) — a Java library that reads and writes Excel `.xlsx` files (local copy: `fastexcel-master/`) |
 | **Build / test framework** | Maven (multi-module) + JUnit 5 (Jupiter) |
 | **Our tests** | 10 test classes, **94 test cases**, all passing — all kept together in the folder `fastexcel-master/group8-tests/` |
