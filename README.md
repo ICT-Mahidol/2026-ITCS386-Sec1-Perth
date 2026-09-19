@@ -5,9 +5,9 @@
 | Item | Value |
 |---|---|
 | **Team members (Group 8)** | 6688013 Korawit Chantavilaiying, 6688021 Apinut Cotivongsa, 6688030 Sarach Islam, 6688173 Passakorn Piboonmahachotikul |
-| **Project under test** | [dhatim/fastexcel](https://github.com/dhatim/fastexcel) — a Java library that reads and writes Excel `.xlsx` files (local copy: `fastexcel-master/`) |
+| **Project under test** | [dhatim/fastexcel](https://github.com/dhatim/fastexcel) — a Java library that reads and writes Excel `.xlsx` files (local copy: `Perth_project1/`) |
 | **Build / test framework** | Maven (multi-module) + JUnit 5 (Jupiter) |
-| **Our tests** | 10 test classes, **94 test cases**, all passing — all kept together in the folder `fastexcel-master/group8-tests/` |
+| **Our tests** | 10 test classes, **94 test cases**, all passing — all kept together in the folder `Perth_project1/group8-tests/` |
 
 This README documents **every unit test we created**. For each of the 10 test suites it shows the full
 Input Space Partitioning (ISP) process from the Week 3 and Week 4 slides:
@@ -42,7 +42,7 @@ Input Space Partitioning (ISP) process from the Week 3 and Week 4 slides:
 
 ## 1. Where our unit tests are
 
-All of our test classes are kept together in **one new folder**, `fastexcel-master/group8-tests/`, separate from the
+All of our test classes are kept together in **one new folder**, `Perth_project1/group8-tests/`, separate from the
 project's own tests in `src/test/java`. There are **10 test classes with 94 test cases** in total.
 
 ```
