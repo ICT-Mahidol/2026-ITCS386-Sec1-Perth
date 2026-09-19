@@ -9,7 +9,7 @@
 | **Build / test framework** | Maven (multi-module) + JUnit 5 (Jupiter) |
 | **Our tests** | 10 test classes, **94 test cases**, all passing — all kept together in the folder `Perth_project1/group8-tests/` |
 
-This README documents **every unit test we created**. For each of the 10 test suites it shows the full
+This README documents **every unit test we created**. For each of the 10 test suites it shows the full.
 Input Space Partitioning (ISP) process from the Week 3 and Week 4 slides:
 
 1. **Identify the testable function** (step 7a)
