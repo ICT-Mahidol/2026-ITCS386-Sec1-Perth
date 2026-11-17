@@ -2,7 +2,7 @@
 
 - **System:** http://157.85.102.236/shop/ (WooCommerce, THB, Cash on delivery only)
 - **Team:** 6688013 Korawit, 6688021 Apinut, 6688030 Sarach, 6688173 Passakorn
-- **Tools:** pytest (API) · manual test cases (System) · Selenium + pytest (UI) · k6 (Performance)
+- **Tools:** pytest (API) · manual test cases (System) · Robot Framework + SeleniumLibrary (UI) · k6 (Performance)
 - **Rules:** every product, coupon and name we create starts with `G08` and includes a run id (date-time + short random suffix); only fake data (`@example.com`, `0800000000`); we only change or delete records that our own tests created.
 - **Scope:** we test only features whose behaviour is documented in the shop's API guide or the project description.
 
@@ -74,7 +74,7 @@ T1, T3, T4, T6, T7 and T9 check page-size validation; they do not prove search o
 
 | Test | Changed from base | Expected result | Source |
 |---|---|---|---|
-| T1 | — (base) | `200/201`, 1 item, `id` = base product, `quantity = 1`, `totals.total_price = "19900"` | guide §4.3 |
+| T1 | — (base) | `200/201`, 1 item, `id` = base product, `quantity = 1`, `totals.total_items = "19900"` (item total, before shipping) | guide §4.3 |
 | T2 | product does not exist | `400`, cart still empty | guide §6 (unknown product) |
 | T3 | variable product, no variation | `400`, cart still empty | guide §4.2 (variation must be chosen) |
 | T4 | out-of-stock product | `400`, cart still empty | guide §6 (out of stock) |
@@ -222,13 +222,13 @@ Features from the guide (§3 "What the application can do"), with the steps that
 
 ## 3. Automated UI Testing
 
-Selenium WebDriver + pytest. Each automated test follows the **full step table** of its system test case, including the staff steps, all in the browser. Staff and customer use two separate browser sessions, and every run uses a new `<run-id>`.
+Robot Framework + SeleniumLibrary (Chrome). Each automated test follows the **full step table** of its system test case, including the staff steps, all in the browser. Staff and customer use two separate browser sessions, and every run uses a new `<run-id>`.
 
 | Test | From | Checks on the page |
 |---|---|---|
-| UI-01 `test_coupon_purchase` | ST-01 | quantity 0 not added; wrong-coupon error; discount 40 and 360 THB; cart and coupon kept after Back; order number on the order received page; staff order shows coupon and Processing; stock 8; Completed; stock still 8 |
-| UI-02 `test_sale_and_stock` | ST-02 | sale price 350 in the category; "No products were found"; quantity 4 refused; cart empty after removal; quantity 2 (not 4) and 700 THB; order number; staff order at 350; stock 1 |
-| UI-03 `test_fixed_coupon_order_status` | ST-03 | product listed when sorted by price; empty-coupon error; 300 THB; discount 50 and 250 THB; already-applied message; 300 then 250 after remove and re-apply; order number; staff order shows the coupon; On hold; Cancelled |
+| UI-01 Coupon Purchase | ST-01 | quantity 0 not added; wrong-coupon error; discount 40 and 360 THB; cart and coupon kept after Back; order number on the order received page; staff order shows coupon and Processing; stock 8; Completed; stock still 8 |
+| UI-02 Sale Price And Stock Limit | ST-02 | sale price 350 in the category; "No products were found"; quantity 4 refused; cart empty after removal; quantity 2 (not 4) and 700 THB; order number; staff order at 350; stock 1 |
+| UI-03 Fixed Coupon And Order Status | ST-03 | product listed when sorted by price; empty-coupon error; 300 THB; discount 50 and 250 THB; already-applied message; 300 then 250 after remove and re-apply; order number; staff order shows the coupon; On hold; Cancelled |
 
 ---
 
