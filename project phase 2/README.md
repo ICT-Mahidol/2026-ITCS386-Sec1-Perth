@@ -3,196 +3,256 @@
 - **System:** http://157.85.102.236/shop/ (WooCommerce, THB, Cash on delivery only)
 - **Team:** 6688013 Korawit, 6688021 Apinut, 6688030 Sarach, 6688173 Passakorn
 - **Tools:** pytest (API) · manual test cases (System) · Selenium + pytest (UI) · k6 (Performance)
-- **Rules:** every product, coupon, name and e-mail we create starts with `G08` and includes a timestamp; only fake data (`@example.com`, `0800000000`).
-
+- **Rules:** every product, coupon and name we create starts with `G08` and includes a run id (date-time + short random suffix); only fake data (`@example.com`, `0800000000`); we only change or delete records that our own tests created.
+- **Scope:** we test only features whose behaviour is documented in the shop's API guide or the project description.
 
 ---
 
 ## 1. API Testing
 
-### Test suite 1 — `GET /wc/store/v1/products` (list and search products)
+| API | Base URL | Login | Prices |
+|---|---|---|---|
+| Store API (shopper) | `http://157.85.102.236/shop/wp-json/wc/store/v1` | none (cart calls use a Cart-Token) | smallest unit: `"19900"` = 199.00 THB |
+| Admin REST API (staff) | `http://157.85.102.236/shop/wp-json/wc/v3` | group username + Shop API password | decimal string: `"199"` = 199 THB |
+
+Expected status codes come from the guide's status table (§6): `200/201` success, `400` bad input (missing field, unknown product, out of stock, invalid value), `401/403` missing Cart-Token/Nonce or wrong credentials. Each refused request also has its error `code` recorded and checks that nothing changed.
+
+### Test suite 1 — `GET {Store API}/products` (list and search products)
+
+**Fixture:** each test creates its own G08 product(s) through the Admin API with a unique marker in the name, and deletes them afterwards.
 
 **Input space partition**
 
 | Characteristic | Blocks | Values in the tests |
 |---|---|---|
-| C1 `search` | a1 none · a2 matches our G08 product · a3 matches nothing | no field, our product's name, `G08nothing<time>` |
+| C1 `search` | a1 none · a2 matches our G08 product · a3 matches nothing | no field, the unique marker, `G08nothing<run-id>` |
 | C2 `per_page` | b1 below 1 · b2 1 to 100 · b3 above 100 | `0`, `5`, `101` |
 | C3 sorting | c1 default · c2 price ascending | no field, `orderby=price&order=asc` |
 
-**Approach:** Pair-Wise Coverage (PWC) → 3 × 3 = **9 tests**
+**Approach:** Pair-Wise Coverage (PWC). C1 and C2 have 3 blocks each, so at least 3 × 3 = **9 tests**; C3 is spread so every C1–C3 and C2–C3 pair also appears.
 
-| Test | C1 | C2 | C3 | Expected result |
+| Test | C1 search | C2 per_page | C3 sorting | Expected result |
 |---|---|---|---|---|
-| T1 | a1 | b1 | c1 | `400` `rest_invalid_param` |
-| T2 | a1 | b2 | c2 | `200`, ≤ 5 items, prices ascending |
-| T3 | a1 | b3 | c1 | `400` `rest_invalid_param` |
-| T4 | a2 | b1 | c2 | `400` |
-| T5 | a2 | b2 | c1 | `200`, 1 item, `id` = our product, `price = "19900"` |
-| T6 | a2 | b3 | c2 | `400` |
-| T7 | a3 | b1 | c1 | `400` |
-| T8 | a3 | b2 | c2 | `200`, empty list `[]` |
-| T9 | a3 | b3 | c2 | `400` |
+| T1 | none | `0` | default | `400` `rest_invalid_param` |
+| T2 | none | `5` | price asc | `200`, ≤ 5 items, prices in ascending order |
+| T3 | none | `101` | default | `400` `rest_invalid_param` |
+| T4 | our product | `0` | price asc | `400` `rest_invalid_param` |
+| T5 | our product | `5` | default | `200`, exactly 1 item, `id` = our product, `prices.price = "19900"` |
+| T6 | our product | `101` | price asc | `400` `rest_invalid_param` |
+| T7 | nothing | `0` | default | `400` `rest_invalid_param` |
+| T8 | nothing | `5` | price asc | `200`, empty list `[]` |
+| T9 | nothing | `101` | price asc | `400` `rest_invalid_param` |
 
-### Test suite 2 — `POST /wc/store/v1/cart/add-item` (add to cart — changes data)
-
-**Input space partition**
-
-| Characteristic | Blocks | Values in the tests |
-|---|---|---|
-| C1 product | **a1 our G08 simple product (stock 50)** · a2 does not exist · a3 variable product · a4 out of stock | new G08 product, `999999999`, demo id `12`, new G08 product with stock 0 |
-| C2 `quantity` | b1 negative · b2 zero · **b3 1 to stock** · b4 above stock | `-1`, `0`, `1`, `51` |
-| C3 `Cart-Token` | **c1 own token from `GET /cart`** · c2 none | from the fixture, no header |
-
-**Approach:** Base Choice Coverage (BCC), base = (a1, b3, c1) → 1 + 3 + 3 + 1 = **8 tests**, plus 1 boundary value test (quantity exactly equal to the stock, 50) → **9 tests**
+T1, T3, T4, T6, T7 and T9 check page-size validation; they do not prove search or sorting works. Extra tests check those directly:
 
 | Test | Input | Expected result |
 |---|---|---|
-| T1 | base | `201`, 1 item, `quantity = 1`, `total_price = "19900"` |
-| T2 | product does not exist | `400`, cart empty |
-| T3 | variable product | `400` (variation needed), cart empty |
-| T4 | out of stock | `400`, cart empty |
-| T5 | quantity `-1` | `400`, cart empty |
-| T6 | quantity `0` | `400`, cart empty |
-| T7 | quantity `51` | `400` (not enough stock), cart empty |
-| T8 | no Cart-Token | `401` `woocommerce_rest_missing_nonce` |
-| T9 | quantity `50` (boundary: equal to stock) | `201`, `quantity = 50` |
+| T10 | 3 G08 products priced 300, 100, 200 THB sharing one marker; search the marker, `orderby=price&order=asc` | `200`, exactly 3 items, prices `10000`, `20000`, `30000` in that order |
+| T11 | `per_page=1` (lower boundary) | `200`, exactly 1 item |
+| T12 | `per_page=100` (upper boundary) | `200`, at most 100 items |
 
-### Test suite 3 — `POST /wc/v3/products` (admin creates a product — creates data)
+### Test suite 2 — `POST {Store API}/cart/add-item` (add to cart — changes data)
+
+**Fixtures:** each test gets its own cart (`GET /cart` → `Cart-Token`) and its own products, created through the Admin API and deleted afterwards:
+
+| Fixture | Settings |
+|---|---|
+| Base product | `G08 Cart <run-id>`, simple, published, price 199, stock management on, stock 50, backorders not allowed, not sold individually |
+| Out-of-stock product | same as base, stock 0 |
+| Variable product | `G08 Var <run-id>`, published, one variation (size M) |
+| Missing product | id `999999999`, first confirmed absent (`GET /products/999999999` → `404`) |
 
 **Input space partition**
 
 | Characteristic | Blocks | Values in the tests |
 |---|---|---|
-| C1 login | **a1 group user + Shop API password** · a2 none · a3 wrong password | from environment variables, no auth, `wrong-password` |
+| C1 product | **a1 purchasable simple product** · a2 does not exist · a3 variable product, no variation chosen · a4 out of stock | base product, `999999999`, variable product, out-of-stock product |
+| C2 `quantity` | b1 negative · b2 zero · **b3 1 to stock** · b4 above stock | `-1`, `0`, `1`, `51` |
+| C3 cart authorisation | **c1 own Cart-Token** · c2 no Cart-Token and no Nonce | from `GET /cart`, no header |
+
+**Approach:** Base Choice Coverage (BCC), base = (a1, b3, c1) → 1 + 3 + 3 + 1 = **8 tests**, plus 1 boundary value test → **9 tests**
+
+| Test | Changed from base | Expected result | Source |
+|---|---|---|---|
+| T1 | — (base) | `200/201`, 1 item, `id` = base product, `quantity = 1`, `totals.total_price = "19900"` | guide §4.3 |
+| T2 | product does not exist | `400`, cart still empty | guide §6 (unknown product) |
+| T3 | variable product, no variation | `400`, cart still empty | guide §4.2 (variation must be chosen) |
+| T4 | out-of-stock product | `400`, cart still empty | guide §6 (out of stock) |
+| T5 | quantity `-1` | `400`, cart still empty | guide §6 (bad input) |
+| T6 | quantity `0` | `400`, cart still empty | guide §6 (bad input) |
+| T7 | quantity `51` (stock 50) | `400`, cart still empty | guide §6 (out of stock) |
+| T8 | no Cart-Token and no Nonce | `401` `woocommerce_rest_missing_nonce`, nothing added | guide §4.1, §6 |
+| T9 | quantity `50` (boundary: equal to stock) | `200/201`, `quantity = 50` | guide §4.3 |
+
+"Cart still empty" is checked by reading the same cart again (`GET /cart` with the same token → `items_count = 0`).
+
+### Test suite 3 — `POST {Admin API}/products` (staff creates a product — creates data)
+
+**Fixture:** every request uses a unique name `G08 API <run-id>`. Any product that gets created — including one from a request we expected to be refused — is deleted afterwards by its id.
+
+**Input space partition**
+
+| Characteristic | Blocks | Values in the tests |
+|---|---|---|
+| C1 login | **a1 group user + Shop API password** · a2 none · a3 wrong password | group credentials, no auth, `wrong-password` |
 | C2 `regular_price` | b1 negative · b2 zero · **b3 positive** · b4 not a number | `"-100"`, `"0"`, `"199"`, `"abc"` |
-| C3 `stock_quantity` | c1 negative · c2 zero · **c3 positive** | `-5`, `0`, `50` |
+| C3 `stock_quantity` (stock management on) | c1 negative · c2 zero · **c3 positive** | `-5`, `0`, `50` |
 | C4 `type` | **d1 valid** · d2 invalid | `"simple"`, `"banana"` |
 
 **Approach:** Base Choice Coverage (BCC), base = (a1, b3, c3, d1) → 1 + 2 + 3 + 2 + 1 = **9 tests**
 
-| Test | Input | Expected result |
+| Test | Changed from base | Expected result |
 |---|---|---|
-| T1 | base | `201`, `price = "199"`, `stock_quantity = 50`, `stock_status = instock` |
-| T2 | no login | `401`, no product created |
-| T3 | wrong password | `401`, no product created |
-| T4 | price `-100` | `400` (other groups' products show −100 is accepted → likely defect) |
-| T5 | price `0` | `201`, `price = "0"` |
-| T6 | price `abc` | `400` |
-| T7 | stock `-5` | `201`, `stock_status = outofstock` |
-| T8 | stock `0` | `201`, `stock_status = outofstock` |
-| T9 | type `banana` | `400` `rest_invalid_param` |
+| T1 | — (base) | `201`, `name` as sent, `regular_price = "199"`, `stock_quantity = 50`, `stock_status = instock` |
+| T2 | no login | `401`; searching the unique name afterwards (with login) finds nothing |
+| T3 | wrong password | `401`; searching the unique name afterwards finds nothing |
+| T4 | price `-100` | Candidate validation check: a price should not be negative, so we expect `400`. The guide does not state this rule, so if the shop accepts it we compare with the WooCommerce documentation before reporting a defect |
+| T5 | price `0` | `201`, `regular_price = "0"` |
+| T6 | price `abc` | `400` (invalid field value, guide §6) |
+| T7 | stock `-5` | `201`, `stock_quantity = -5`, `stock_status = outofstock` |
+| T8 | stock `0` | `201`, `stock_quantity = 0`, `stock_status = outofstock` |
+| T9 | type `banana` | `400` `rest_invalid_param` (invalid field value, guide §6) |
 
 ---
 
 ## 2. System Testing
+
+Staff use a normal browser window (wp-admin); the customer uses a separate private window, so the two never share a login. `<run-id>` is the date and time of the run. Totals are item totals after discount and **before shipping**. Where the guide does not give an exact message, the expected result says "an error message" and the actual text is recorded.
 
 ### ST-01
 
 | | |
 |---|---|
 | **Test case ID** | ST-01 |
-| **Title** | Product + coupon → customer buys with coupon → staff completes order |
-| **Objective** | Check that a product and coupon made by staff can be bought, and the order status is shown to both sides |
-| **Preconditions** | Staff logged in to wp-admin; customer is a guest in a private window |
-| **Test data** | Product `G08 ST01 Mug` 200 THB, stock 10; coupon `G08ST01` 10 %; unusual: quantity `0`, coupon `G08WRONG` |
+| **Title** | Staff creates product + coupon → guest buys with coupon → staff completes the order |
+| **Objective** | Check that a product and percentage coupon made by staff can be bought by a guest, the discount is shown to both sides, and stock is reduced once |
+| **Preconditions** | Staff logged in to wp-admin (normal window); customer is a guest (private window) |
+| **Test data** | Product `G08 ST01 Mug <run-id>`, 200 THB, stock 10; coupon `G08ST01<run-id>`, 10 %; unusual: quantity `0`, coupon `G08WRONG` |
 | **Tested by and date** | |
 
 | Step | Action | Input data | Expected result | Actual result | Pass or fail |
 |---|---|---|---|---|---|
-| 1 | Staff creates the product | Name `G08 ST01 Mug`, price 200, stock 10 | Product is published | | |
-| 2 | Staff creates the coupon | Code `G08ST01`, percentage discount 10 | Coupon is saved | | |
-| 3 | Customer searches for the product | `G08 ST01` | Product is found | | |
-| 4 | Add to cart with quantity 0 (unusual) | Quantity `0` | Not added | | |
-| 5 | Add to cart | Quantity `2` | Cart total 400 THB | | |
-| 6 | Apply a wrong coupon (unusual) | `G08WRONG` | "Coupon does not exist" | | |
-| 7 | Apply the real coupon | `G08ST01` | Discount −40, total 360 THB | | |
-| 8 | Go to checkout, press browser **Back**, return (outside normal flow) | — | Cart and coupon are kept | | |
-| 9 | Place order | Fake address, Cash on delivery | Order received page with order number | | |
-| 10 | Staff marks the order Completed | Status `Completed` | Status Completed; stock 10 → 8 | | |
+| 1 | Staff creates the product with stock management on | `G08 ST01 Mug <run-id>`, price 200, stock 10 | Product is published, stock 10 | | |
+| 2 | Staff creates the coupon | `G08ST01<run-id>`, percentage discount, 10 | Coupon is saved | | |
+| 3 | Customer searches for the product | `G08 ST01 Mug <run-id>` | Product is found | | |
+| 4 | Customer opens the product page | — | Name, price 200 THB, in stock | | |
+| 5 | Set quantity 0 and click Add to cart (unusual) | Quantity `0` | Not added (record whether the browser or the shop blocks it) | | |
+| 6 | Add to cart | Quantity `2` | Cart: our product, quantity 2, 2 × 200 = 400 THB | | |
+| 7 | Apply a wrong coupon (unusual) | `G08WRONG` | An error message, no discount | | |
+| 8 | Apply the real coupon | `G08ST01<run-id>` | Discount 10 % × 400 = 40 THB; 400 − 40 = 360 THB | | |
+| 9 | Go to checkout, press browser **Back**, then go to checkout again (outside normal flow) | — | Cart still has our product, quantity 2, the coupon and 360 THB | | |
+| 10 | Place the order | Fake address, Cash on delivery | Order received page: order number, discount 40 THB, 360 THB (record the order number) | | |
+| 11 | Staff opens that order number | — | Status Processing, 2 × our product, coupon and 40 THB discount | | |
+| 12 | Staff opens the product | — | Stock 8 | | |
+| 13 | Staff sets the order status | `Completed` | Status Completed | | |
+| 14 | Staff opens the product again | — | Stock still 8 (not reduced twice) | | |
 
 ### ST-02
 
 | | |
 |---|---|
 | **Test case ID** | ST-02 |
-| **Title** | Staff sets sale price and stock → customer hits stock limit → staff sees stock change |
-| **Objective** | Check that sale price and stock set by staff are shown and enforced |
-| **Preconditions** | Staff logged in to wp-admin; customer is a guest in a private window |
-| **Test data** | Product `G08 ST02 Tee`, category Tshirts, price 500, sale 350, stock 3; unusual: quantity `4`, search `G08nothing` |
+| **Title** | Staff sets sale price and stock → customer hits the stock limit → staff sees the order and stock change |
+| **Objective** | Check that a sale price and stock limit set by staff are shown and enforced, and that the order reduces the stock |
+| **Preconditions** | Staff logged in to wp-admin (normal window); customer is a guest (private window) |
+| **Test data** | Product `G08 ST02 Tee <run-id>`, category Tshirts, regular 500, sale 350, stock 3, backorders not allowed; unusual: quantity `4`, search `G08nothing<run-id>` |
 | **Tested by and date** | |
 
 | Step | Action | Input data | Expected result | Actual result | Pass or fail |
 |---|---|---|---|---|---|
-| 1 | Staff creates the product | Name `G08 ST02 Tee`, category Tshirts, price 500, sale 350, stock 3 | Product is published | | |
-| 2 | Customer opens the category | Tshirts | Product shows ~~500~~ 350 | | |
-| 3 | Search for a product that does not exist (unusual) | `G08nothing` | "No products were found" | | |
-| 4 | Add more than the stock (unusual) | Quantity `4` | Refused, stock message | | |
-| 5 | Add to cart, remove it, add again (outside normal flow) | Quantity `2` | Cart total 700 THB | | |
-| 6 | Place order | Fake address, Cash on delivery | Order received page with order number | | |
-| 7 | Staff opens the product | — | Stock 3 → 1 | | |
+| 1 | Staff creates the product with stock management on | `G08 ST02 Tee <run-id>`, Tshirts, regular 500, sale 350, stock 3, no backorders | Product is published | | |
+| 2 | Customer opens the category | Tshirts | Our product is listed with ~~500~~ 350 THB | | |
+| 3 | Search for a product that does not exist (unusual) | `G08nothing<run-id>` | "No products were found" | | |
+| 4 | Search for our product and open its page | `G08 ST02 Tee <run-id>` | Sale price 350 THB, in stock | | |
+| 5 | Add more than the stock (unusual) | Quantity `4` | Not added; a stock message (record whether the browser or the shop blocks it) | | |
+| 6 | Add to cart | Quantity `2` | Cart: quantity 2, 2 × 350 = 700 THB | | |
+| 7 | Remove the item from the cart (outside normal flow) | — | Cart is empty | | |
+| 8 | Add to cart again | Quantity `2` | Cart: quantity 2 (not 4), 700 THB | | |
+| 9 | Place the order | Fake address, Cash on delivery | Order received page: order number, 700 THB (record the order number) | | |
+| 10 | Staff opens that order number | — | Status Processing, 2 × our product at 350 THB | | |
+| 11 | Staff opens the product | — | Stock 1 | | |
 
 ### ST-03
 
 | | |
 |---|---|
 | **Test case ID** | ST-03 |
-| **Title** | Customer registers and orders → staff changes status → customer sees it |
-| **Objective** | Check the customer account flow and that staff can see the customer and change the order status |
-| **Preconditions** | Staff logged in to wp-admin; the customer e-mail has not been used before |
-| **Test data** | `g08.st03.<date-time>@example.com`; unusual: e-mail `g08@@example`, wrong password |
+| **Title** | Staff creates product + fixed coupon → customer finds it by category and buys with the coupon → staff puts the order on hold and cancels it |
+| **Objective** | Check category browsing with price sorting, a fixed-amount coupon (apply, re-apply, remove), and staff order status changes |
+| **Preconditions** | Staff logged in to wp-admin (normal window); customer is a guest (private window) |
+| **Test data** | Product `G08 ST03 Cap <run-id>`, 150 THB, category Accessories, stock 5; coupon `G08FIX<run-id>`, fixed cart discount 50 THB; unusual: empty coupon code, the same coupon applied twice |
 | **Tested by and date** | |
 
 | Step | Action | Input data | Expected result | Actual result | Pass or fail |
 |---|---|---|---|---|---|
-| 1 | Register with an invalid e-mail (unusual) | `g08@@example` | Error, not registered | | |
-| 2 | Register with a valid e-mail | `g08.st03.<date-time>@example.com` | Account created | | |
-| 3 | Log out, log in with a wrong password (unusual) | Wrong password | Error, not logged in | | |
-| 4 | Log in and order one product | Correct password, fake address, Cash on delivery | Order received page with order number | | |
-| 5 | Refresh the order received page (outside normal flow) | — | No second order | | |
-| 6 | Staff opens Customers | — | New customer is listed | | |
-| 7 | Staff changes the order status | Status `Cancelled` | Status saved | | |
-| 8 | Customer opens My account → Orders | — | Order shows Cancelled | | |
+| 1 | Staff creates the product with stock management on | `G08 ST03 Cap <run-id>`, Accessories, price 150, stock 5 | Product is published | | |
+| 2 | Staff creates the coupon | `G08FIX<run-id>`, fixed cart discount, 50 | Coupon is saved | | |
+| 3 | Customer opens the category and sorts by price | Accessories, sort by price low to high | Our product is listed; prices shown in ascending order | | |
+| 4 | Add to cart, then change the quantity in the cart | Quantity `1`, then `2` | Cart: quantity 2, 2 × 150 = 300 THB | | |
+| 5 | Click Apply with an empty coupon box (unusual) | (empty) | An error message, no discount | | |
+| 6 | Apply the coupon | `G08FIX<run-id>` | Discount 50 THB; 300 − 50 = 250 THB | | |
+| 7 | Apply the same coupon again (unusual) | `G08FIX<run-id>` | A message that it is already applied; discount still 50 THB | | |
+| 8 | Remove the coupon, then apply it again (outside normal flow) | `G08FIX<run-id>` | 300 THB after removing, 250 THB after re-applying | | |
+| 9 | Place the order | Fake address, Cash on delivery | Order received page: order number, discount 50 THB, 250 THB (record the order number) | | |
+| 10 | Staff opens that order number | — | Status Processing, 2 × our product, coupon and 50 THB discount | | |
+| 11 | Staff sets the order status | `On hold` | Status On hold | | |
+| 12 | Staff sets the order status | `Cancelled` | Status Cancelled | | |
 
 ### Traceability matrix
 
-| Feature | ST-01 | ST-02 | ST-03 |
-|---|---|---|---|
-| Browse / categories | | ✔ | |
-| Search | ✔ | ✔ | |
-| Product detail | ✔ | ✔ | ✔ |
-| Cart | ✔ | ✔ | ✔ |
-| Coupon at cart | ✔ | | |
-| Checkout (COD) | ✔ | ✔ | ✔ |
-| Customer account | | | ✔ |
-| Staff: products | ✔ | ✔ | |
-| Staff: orders | ✔ | ✔ | ✔ |
-| Staff: coupons | ✔ | | |
-| Staff: customers | | | ✔ |
+Features from the guide (§3 "What the application can do"), with the steps that cover each one.
+
+| Feature (guide) | Side | ST-01 | ST-02 | ST-03 |
+|---|---|---|---|---|
+| Browse catalog (sorting) | Customer | | | step 3 |
+| Search | Customer | step 3 | steps 3–4 | |
+| Categories | Customer | | step 2 | step 3 |
+| Product detail | Customer | step 4 | step 4 | |
+| Cart (add, change quantity, remove, coupons) | Customer | steps 5–9 | steps 5–8 | steps 4–8 |
+| Checkout (Cash on delivery) | Customer | step 10 | step 9 | step 9 |
+| Customer account (register, log in, own orders) | Customer | **Not tested** | | |
+| Manage products | Staff | steps 1, 12, 14 | steps 1, 11 | step 1 |
+| Manage orders (list, change status) | Staff | steps 11, 13 | step 10 | steps 10–12 |
+| Coupons | Staff | step 2 | | step 2 |
+| Customers (list registered customers) | Staff | **Not tested** | | |
+
+**Not tested, and why:** the guide lists customer accounts as "Web UI" only and does not say how registration or passwords work. We must use fake e-mail addresses, so we cannot rely on any e-mail from the shop. Without registered customers, the staff Customers list has nothing of ours to check. We test only behaviour that is documented.
 
 ---
 
 ## 3. Automated UI Testing
 
-Selenium WebDriver + pytest. One automated test per system test case, with the same steps and the same checks.
+Selenium WebDriver + pytest. Each automated test follows the **full step table** of its system test case, including the staff steps, all in the browser. Staff and customer use two separate browser sessions, and every run uses a new `<run-id>`.
 
 | Test | From | Checks on the page |
 |---|---|---|
-| UI-01 `test_coupon_purchase` | ST-01 | "Coupon does not exist", total 360 THB, order number, status Completed |
-| UI-02 `test_sale_and_stock` | ST-02 | Sale price 350, "No products were found", stock message, total 700 THB |
-| UI-03 `test_customer_order_status` | ST-03 | Registration error, login error, order shown as Cancelled |
+| UI-01 `test_coupon_purchase` | ST-01 | quantity 0 not added; wrong-coupon error; discount 40 and 360 THB; cart and coupon kept after Back; order number on the order received page; staff order shows coupon and Processing; stock 8; Completed; stock still 8 |
+| UI-02 `test_sale_and_stock` | ST-02 | sale price 350 in the category; "No products were found"; quantity 4 refused; cart empty after removal; quantity 2 (not 4) and 700 THB; order number; staff order at 350; stock 1 |
+| UI-03 `test_fixed_coupon_order_status` | ST-03 | product listed when sorted by price; empty-coupon error; 300 THB; discount 50 and 250 THB; already-applied message; 300 then 250 after remove and re-apply; order number; staff order shows the coupon; On hold; Cancelled |
 
 ---
 
 ## 4. Performance Testing
 
-k6, Store API only. Each virtual user browses products, searches, opens a product, and adds then removes one cart item. **No orders.**
+k6, Store API only. **No orders.** Each virtual user (VU) gets its own Cart-Token at the start and reuses it. Each loop:
 
-| Test | Virtual users | Duration | Thresholds |
+1. browse a page of products → 2. open a category → 3. search for a random term → 4. open a random demo simple product → 5. add it to the cart → 6. remove it using the item key the cart returned.
+
+Each step pauses 1–3 s (think time) and checks the response (status, and that the item was really added and removed).
+
+| Test | Stages | Total | Thresholds |
 |---|---|---|---|
-| Average load | 20 | 13 min | p95 < 1 s, errors < 1 % |
-| Stress | 10 → 100 in steps | ~26 min | p95 < 2 s, errors < 5 % |
-| Soak | 15 | 60 min | p95 < 1 s, errors < 1 % |
-| Spike | 5 → 80 in 10 s → 5 | ~8 min | p95 < 3 s, errors < 10 % |
+| Average load | 0 → 20 VUs in 2 min · hold 20 for 10 min · 20 → 0 in 1 min | 13 min | p95 < 1 s, errors < 1 % |
+| Stress | 10, 20, 40, 60, 80, 100 VUs, each level ramped in 1 min and held 3 min · 100 → 0 in 2 min | 26 min | p95 < 2 s, errors < 5 % |
+| Soak | 0 → 15 VUs in 2 min · hold 15 for 60 min · 15 → 0 in 2 min | 64 min | p95 < 1 s, errors < 1 % |
+| Spike | 5 VUs for 2 min · 5 → 80 in 10 s · hold 80 for 1 min · 80 → 5 in 10 s · hold 5 for 5 min (recovery watch) | ~8.5 min | p95 < 3 s, errors < 10 % |
 
-**Why these numbers:** 1 s is the usual limit for a page to feel fast. Load is kept modest because every group shares one server. Stress and spike are allowed to be slower but must not break.
+p95 is the 95th percentile of `http_req_duration` (HTTP request time, not full page load time); errors is `http_req_failed`.
+
+**Why these numbers:**
+
+- **1 s:** the assignment asks at how many users the response time goes above 1 second, so the normal-load tests (average, soak) use p95 < 1 s.
+- **Looser stress and spike limits:** these tests push the shop above normal load on purpose. 2 s / 5 % and 3 s / 10 % mark where the slowdown becomes serious; failing them is a finding about the shop, not a broken test.
+- **User counts:** proposed starting values. All groups share one server, so loads stay small; they may be adjusted after a short baseline run.
+- **Stress levels:** each level is held 3 minutes so p95 and errors can be read per level, to see at which level problems start.
+- **Back to normal after the spike:** the first time, after dropping back to 5 VUs, that p95 < 1 s and errors < 1 % hold for two consecutive 30-second windows.
