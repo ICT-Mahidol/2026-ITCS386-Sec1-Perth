@@ -1,0 +1,41 @@
+     ✓ cart: new Cart-Token received
+
+     █ browse
+
+       ✓ browse: 200 with a list
+
+     █ category
+
+       ✓ category: 200 with a list
+
+     █ search
+
+       ✓ search: 200 with a list
+
+     █ product
+
+       ✓ product: 200, the right product
+
+     █ cart
+
+       ✓ add: item is in the cart
+       ✓ remove: item is gone
+
+   ✓ checks.........................: 100.00% ✓ 6356     ✗ 0   
+     data_received..................: 61 MB   77 kB/s
+     data_sent......................: 1.5 MB  1.9 kB/s
+     group_duration.................: avg=428.17ms min=61.35ms med=114.22ms max=2.36s    p(90)=1.7s     p(95)=1.95s   
+     http_req_blocked...............: avg=28.07µs  min=0s      med=0s       max=17.86ms  p(90)=0s       p(95)=0s      
+     http_req_connecting............: avg=28.07µs  min=0s      med=0s       max=17.86ms  p(90)=0s       p(95)=0s      
+   ✓ http_req_duration..............: avg=105.29ms min=61.35ms med=95ms     max=1.12s    p(90)=140.75ms p(95)=167.54ms
+       { expected_response:true }...: avg=105.29ms min=61.35ms med=95ms     max=1.12s    p(90)=140.75ms p(95)=167.54ms
+   ✓ http_req_failed................: 0.00%   ✓ 0        ✗ 6360
+     http_req_receiving.............: avg=2.55ms   min=0s      med=706.05µs max=1s       p(90)=6.85ms   p(95)=7.37ms  
+     http_req_sending...............: avg=804ns    min=0s      med=0s       max=1.51ms   p(90)=0s       p(95)=0s      
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s       max=0s       p(90)=0s       p(95)=0s      
+     http_req_waiting...............: avg=102.74ms min=61.35ms med=93.79ms  max=390.11ms p(90)=135.4ms  p(95)=160.87ms
+     http_reqs......................: 6360    8.015407/s
+     iteration_duration.............: avg=13.14s   min=9.79s   med=13.15s   max=17.49s   p(90)=14.8s    p(95)=15.29s  
+     iterations.....................: 1056    1.33086/s
+     vus............................: 1       min=0      max=20
+     vus_max........................: 20      min=20     max=20
