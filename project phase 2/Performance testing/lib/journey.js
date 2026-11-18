@@ -29,9 +29,18 @@ function jsonOrNull(res) {
 // Runs once in setup(): the demo simple products and the categories the journey picks from.
 // Products made by groups (names starting with G and two digits) are skipped.
 export function loadCatalog() {
-  const productsRes = http.get(`${STORE_API}/products?per_page=100&type=simple`, { tags: { name: 'setup' } });
+  let products = [];
+  for (let page = 1; page <= 3; page++) {
+    const res = http.get(
+      `${STORE_API}/products?per_page=100&page=${page}&orderby=date&order=asc&type=simple`,
+      { tags: { name: 'setup' } },
+    );
+    const batch = jsonOrNull(res) || [];
+    products = products.concat(batch);
+    if (batch.length < 100) break;
+  }
+
   const categoriesRes = http.get(`${STORE_API}/products/categories`, { tags: { name: 'setup' } });
-  const products = jsonOrNull(productsRes) || [];
   const categories = jsonOrNull(categoriesRes) || [];
 
   const productIds = products
