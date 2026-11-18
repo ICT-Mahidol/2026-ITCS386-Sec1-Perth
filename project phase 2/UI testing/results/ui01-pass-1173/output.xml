@@ -1,0 +1,1886 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.5.1 (Python 3.13.12 on win32)" generated="2026-11-19T01:49:19.680246" rpa="false" schemaversion="5">
+<suite id="s1" name="Ui 01 Coupon Purchase" source="D:\Y_4_Software_VertificationAndValidation\2026-ITCS386-Sec1-Perth\project phase 2\UI testing\tests\ui_01_coupon_purchase.robot">
+<test id="s1-t1" name="UI-01 Coupon Purchase" line="11">
+<kw name="Start Test" owner="common" type="SETUP">
+<kw name="Make Run Id" owner="common">
+<kw name="Get Current Date" owner="DateTime">
+<msg time="2026-11-19T01:49:20.314477" level="INFO">${now} = 20261119-014920</msg>
+<var>${now}</var>
+<arg>result_format=%Y%m%d-%H%M%S</arg>
+<doc>Returns current local or UTC time with an optional increment.</doc>
+<status status="PASS" start="2026-11-19T01:49:20.313985" elapsed="0.000559"/>
+</kw>
+<kw name="Generate Random String" owner="String">
+<msg time="2026-11-19T01:49:20.315265" level="INFO">${suffix} = njcs</msg>
+<var>${suffix}</var>
+<arg>4</arg>
+<arg>[LOWER][NUMBERS]</arg>
+<doc>Generates a string with a desired `length` from the given `chars`.</doc>
+<status status="PASS" start="2026-11-19T01:49:20.314842" elapsed="0.000473"/>
+</kw>
+<kw name="Set Test Variable" owner="BuiltIn">
+<msg time="2026-11-19T01:49:20.316724" level="INFO">${RUN_ID} = 20261119-014920-njcs</msg>
+<arg>${RUN_ID}</arg>
+<arg>${now}-${suffix}</arg>
+<doc>Makes the variable available everywhere within the scope of the current test.</doc>
+<status status="PASS" start="2026-11-19T01:49:20.315568" elapsed="0.001277"/>
+</kw>
+<kw name="Remove String" owner="String">
+<msg time="2026-11-19T01:49:20.317403" level="INFO">${compact} = 20261119014920njcs</msg>
+<var>${compact}</var>
+<arg>${RUN_ID}</arg>
+<arg>-</arg>
+<doc>Removes all `removables` from the given `string`.</doc>
+<status status="PASS" start="2026-11-19T01:49:20.317088" elapsed="0.000357"/>
+</kw>
+<kw name="Set Test Variable" owner="BuiltIn">
+<msg time="2026-11-19T01:49:20.318867" level="INFO">${RUN_ID_COMPACT} = 20261119014920njcs</msg>
+<arg>${RUN_ID_COMPACT}</arg>
+<arg>${compact}</arg>
+<doc>Makes the variable available everywhere within the scope of the current test.</doc>
+<status status="PASS" start="2026-11-19T01:49:20.317680" elapsed="0.001277"/>
+</kw>
+<doc>Date-time plus a short random suffix, so every run creates new data.</doc>
+<status status="PASS" start="2026-11-19T01:49:20.312687" elapsed="0.006390"/>
+</kw>
+<kw name="Create List" owner="BuiltIn">
+<msg time="2026-11-19T01:49:20.319578" level="INFO">${ids} = []</msg>
+<var>${ids}</var>
+<doc>Creates and returns a list containing the given items.</doc>
+<status status="PASS" start="2026-11-19T01:49:20.319251" elapsed="0.000368"/>
+</kw>
+<kw name="Set Test Variable" owner="BuiltIn">
+<msg time="2026-11-19T01:49:20.321104" level="INFO">${CLEANUP_IDS} = []</msg>
+<arg>${CLEANUP_IDS}</arg>
+<arg>${ids}</arg>
+<doc>Makes the variable available everywhere within the scope of the current test.</doc>
+<status status="PASS" start="2026-11-19T01:49:20.319851" elapsed="0.001335"/>
+</kw>
+<kw name="Open Staff Browser" owner="common">
+<kw name="Open Browser" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:20.322579" level="INFO">Opening browser 'chrome' to base url 'http://157.85.102.236/shop/wp-login.php'.</msg>
+<arg>${SHOP}/wp-login.php</arg>
+<arg>${BROWSER}</arg>
+<arg>alias=staff</arg>
+<doc>Opens a new browser instance to the optional ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:49:20.322196" elapsed="6.106903"/>
+</kw>
+<kw name="Set Window Size" owner="SeleniumLibrary">
+<arg>1400</arg>
+<arg>1000</arg>
+<doc>Sets current windows size to given ``width`` and ``height``.</doc>
+<status status="PASS" start="2026-11-19T01:49:26.429468" elapsed="0.372832"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${LOGIN_USER}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:26.802543" elapsed="1.565130"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:28.368547" level="INFO">Typing text 'itcs386-g08' into text field 'id:user_login'.</msg>
+<arg>${LOGIN_USER}</arg>
+<arg>%{SHOP_USER}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:28.367948" elapsed="0.092634"/>
+</kw>
+<kw name="Input Password" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:28.461523" level="INFO">Typing password into text field 'id:user_pass'.</msg>
+<msg time="2026-11-19T01:49:28.504473" level="INFO">Temporally setting log level to: NONE</msg>
+<arg>${LOGIN_PASSWORD}</arg>
+<arg>%{SHOP_STAFF_PASSWORD}</arg>
+<doc>Types the given password into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:28.461017" elapsed="0.098605"/>
+</kw>
+<kw name="Click Button" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:28.560178" level="INFO">Clicking button 'id:wp-submit'.</msg>
+<arg>${LOGIN_SUBMIT}</arg>
+<doc>Clicks the button identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:28.559873" elapsed="3.929654"/>
+</kw>
+<kw name="Wait Until Page Contains Element" owner="SeleniumLibrary">
+<arg>${ADMIN_BAR}</arg>
+<doc>Waits until the element ``locator`` appears on the current page.</doc>
+<status status="PASS" start="2026-11-19T01:49:32.489816" elapsed="0.011422"/>
+</kw>
+<status status="PASS" start="2026-11-19T01:49:20.321461" elapsed="12.179965"/>
+</kw>
+<kw name="Open Customer Browser" owner="common">
+<kw name="Open Browser" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:32.502879" level="INFO">Opening browser 'chrome' to base url 'http://157.85.102.236/shop/'.</msg>
+<arg>${SHOP}/</arg>
+<arg>${BROWSER}</arg>
+<arg>alias=customer</arg>
+<arg>options=add_argument("--incognito")</arg>
+<doc>Opens a new browser instance to the optional ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:49:32.502541" elapsed="5.796993"/>
+</kw>
+<kw name="Set Window Size" owner="SeleniumLibrary">
+<arg>1400</arg>
+<arg>1000</arg>
+<doc>Sets current windows size to given ``width`` and ``height``.</doc>
+<status status="PASS" start="2026-11-19T01:49:38.299820" elapsed="0.365088"/>
+</kw>
+<status status="PASS" start="2026-11-19T01:49:32.501701" elapsed="6.163414"/>
+</kw>
+<doc>Make a run id, open the staff browser (logged in) and a separate customer browser.</doc>
+<status status="PASS" start="2026-11-19T01:49:20.312152" elapsed="18.353048"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-11-19T01:49:38.666349" level="INFO">${product} = G08 UI01 Mug 20261119-014920-njcs</msg>
+<var>${product}</var>
+<arg>G08 UI01 Mug ${RUN_ID}</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-11-19T01:49:38.665759" elapsed="0.000641"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-11-19T01:49:38.667181" level="INFO">${coupon} = G08UI0120261119014920njcs</msg>
+<var>${coupon}</var>
+<arg>G08UI01${RUN_ID_COMPACT}</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-11-19T01:49:38.666800" elapsed="0.000415"/>
+</kw>
+<kw name="Staff Creates Product" owner="staff">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>staff</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:49:38.668340" elapsed="0.000185"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:38.668799" level="INFO">Opening url 'http://157.85.102.236/shop/wp-admin/post-new.php?post_type=product'</msg>
+<arg>${SHOP}/wp-admin/post-new.php?post_type=product</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:49:38.668647" elapsed="4.935999"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${PRODUCT_TITLE}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:43.604983" elapsed="0.094046"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:43.700138" level="INFO">Typing text 'G08 UI01 Mug 20261119-014920-njcs' into text field 'id:title'.</msg>
+<arg>${PRODUCT_TITLE}</arg>
+<arg>${name}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:43.699632" elapsed="0.137958"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:43.838530" level="INFO">Typing text '200' into text field 'id:_regular_price'.</msg>
+<arg>${PRODUCT_REGULAR_PRICE}</arg>
+<arg>${price}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:43.838018" elapsed="0.126707"/>
+</kw>
+<if>
+<branch type="IF" condition="$sale_price">
+<kw name="Input Text" owner="SeleniumLibrary">
+<arg>${PRODUCT_SALE_PRICE}</arg>
+<arg>${sale_price}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="NOT RUN" start="2026-11-19T01:49:43.965588" elapsed="0.000059"/>
+</kw>
+<status status="NOT RUN" start="2026-11-19T01:49:43.965000" elapsed="0.000718"/>
+</branch>
+<status status="PASS" start="2026-11-19T01:49:43.964938" elapsed="0.000845"/>
+</if>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:43.966429" level="INFO">Clicking element 'css:a[href="#inventory_product_data"]'.</msg>
+<arg>${INVENTORY_TAB}</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:43.966044" elapsed="0.169587"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${MANAGE_STOCK}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:44.135904" elapsed="0.057429"/>
+</kw>
+<kw name="Select Checkbox" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:44.194319" level="INFO">Selecting checkbox 'id:_manage_stock'.</msg>
+<arg>${MANAGE_STOCK}</arg>
+<doc>Selects the checkbox identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:44.193689" elapsed="0.147448"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${STOCK_QUANTITY}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:44.341495" elapsed="0.040383"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:44.382460" level="INFO">Typing text '10' into text field 'id:_stock'.</msg>
+<arg>${STOCK_QUANTITY}</arg>
+<arg>${stock}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:44.382139" elapsed="0.201602"/>
+</kw>
+<kw name="Select Radio Button" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:44.584356" level="INFO">Selecting 'no' from radio button '_backorders'.</msg>
+<arg>${BACKORDERS_GROUP}</arg>
+<arg>no</arg>
+<doc>Sets the radio button group ``group_name`` to ``value``.</doc>
+<status status="PASS" start="2026-11-19T01:49:44.584067" elapsed="0.047294"/>
+</kw>
+<kw name="Radio Button Should Be Set To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:44.632156" level="INFO">Verifying radio button '_backorders' has selection 'no'.</msg>
+<arg>${BACKORDERS_GROUP}</arg>
+<arg>no</arg>
+<doc>Verifies radio button group ``group_name`` is set to ``value``.</doc>
+<status status="PASS" start="2026-11-19T01:49:44.631841" elapsed="0.052636"/>
+</kw>
+<if>
+<branch type="IF" condition="$category">
+<kw name="Select Checkbox" owner="SeleniumLibrary">
+<arg>xpath://ul[@id="product_catchecklist"]//label[normalize-space()="${category}"]/input</arg>
+<doc>Selects the checkbox identified by ``locator``.</doc>
+<status status="NOT RUN" start="2026-11-19T01:49:44.685063" elapsed="0.000044"/>
+</kw>
+<status status="NOT RUN" start="2026-11-19T01:49:44.684695" elapsed="0.000471"/>
+</branch>
+<status status="PASS" start="2026-11-19T01:49:44.684652" elapsed="0.000573"/>
+</if>
+<kw name="Scroll Element Into View" owner="SeleniumLibrary">
+<arg>${PUBLISH}</arg>
+<doc>Scrolls the element identified by ``locator`` into view.</doc>
+<status status="PASS" start="2026-11-19T01:49:44.685352" elapsed="0.284544"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:44.970541" level="INFO">Clicking element 'id:publish'.</msg>
+<arg>${PUBLISH}</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:44.970228" elapsed="1.797965"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${ADMIN_NOTICE}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:46.768546" elapsed="0.043855"/>
+</kw>
+<kw name="Element Should Contain" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:46.832827" level="INFO">Element 'css:#message.updated, div.notice-success' contains text 'published'.</msg>
+<arg>${ADMIN_NOTICE}</arg>
+<arg>published</arg>
+<doc>Verifies that element ``locator`` contains text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:49:46.812657" elapsed="0.020319"/>
+</kw>
+<kw name="Current Post Id" owner="staff">
+<kw name="Get Location" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:46.839574" level="INFO">${url} = http://157.85.102.236/shop/wp-admin/post.php?post=1171&amp;action=edit</msg>
+<var>${url}</var>
+<doc>Returns the current browser window URL.</doc>
+<status status="PASS" start="2026-11-19T01:49:46.833825" elapsed="0.005806"/>
+</kw>
+<kw name="Get Regexp Matches" owner="String">
+<msg time="2026-11-19T01:49:46.840308" level="INFO">${matches} = ['1171']</msg>
+<var>${matches}</var>
+<arg>${url}</arg>
+<arg>post=(\\d+)</arg>
+<arg>1</arg>
+<doc>Returns a list of all non-overlapping matches in the given string.</doc>
+<status status="PASS" start="2026-11-19T01:49:46.839883" elapsed="0.000459"/>
+</kw>
+<kw name="Should Not Be Empty" owner="BuiltIn">
+<msg time="2026-11-19T01:49:46.841050" level="INFO">Length is 1.</msg>
+<arg>${matches}</arg>
+<arg>msg=No post id in the URL ${url}</arg>
+<doc>Verifies that the given item is not empty.</doc>
+<status status="PASS" start="2026-11-19T01:49:46.840488" elapsed="0.000616"/>
+</kw>
+<return>
+<value>${matches}[0]</value>
+<status status="PASS" start="2026-11-19T01:49:46.841177" elapsed="0.000070"/>
+</return>
+<msg time="2026-11-19T01:49:46.841406" level="INFO">${post_id} = 1171</msg>
+<var>${post_id}</var>
+<status status="PASS" start="2026-11-19T01:49:46.833353" elapsed="0.008080"/>
+</kw>
+<kw name="Remember For Clean Up" owner="common">
+<kw name="Append To List" owner="Collections">
+<arg>${CLEANUP_IDS}</arg>
+<arg>${post_id}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-19T01:49:46.841980" elapsed="0.000188"/>
+</kw>
+<arg>${post_id}</arg>
+<status status="PASS" start="2026-11-19T01:49:46.841641" elapsed="0.000600"/>
+</kw>
+<return>
+<value>${post_id}</value>
+<status status="PASS" start="2026-11-19T01:49:46.842294" elapsed="0.000054"/>
+</return>
+<msg time="2026-11-19T01:49:46.842468" level="INFO">${product_id} = 1171</msg>
+<var>${product_id}</var>
+<arg>${product}</arg>
+<arg>200</arg>
+<arg>10</arg>
+<doc>Create and publish a simple product with stock management on. Returns its post id.</doc>
+<status status="PASS" start="2026-11-19T01:49:38.667808" elapsed="8.174687"/>
+</kw>
+<kw name="Step Screenshot" owner="common">
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:46.965829" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="ui01-step01-product-created.png"&gt;&lt;img src="ui01-step01-product-created.png" width="800px"&gt;&lt;/a&gt;</msg>
+<arg>${name}.png</arg>
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="PASS" start="2026-11-19T01:49:46.843506" elapsed="0.122476"/>
+</kw>
+<arg>ui01-step01-product-created</arg>
+<status status="PASS" start="2026-11-19T01:49:46.842902" elapsed="0.123224"/>
+</kw>
+<kw name="Staff Creates Coupon" owner="staff">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>staff</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:49:46.967496" elapsed="0.000249"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:46.968117" level="INFO">Opening url 'http://157.85.102.236/shop/wp-admin/post-new.php?post_type=shop_coupon'</msg>
+<arg>${SHOP}/wp-admin/post-new.php?post_type=shop_coupon</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:49:46.967921" elapsed="1.183847"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${COUPON_CODE_FIELD}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:48.152085" elapsed="0.047101"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:48.199891" level="INFO">Typing text 'G08UI0120261119014920njcs' into text field 'id:title'.</msg>
+<arg>${COUPON_CODE_FIELD}</arg>
+<arg>${code}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:48.199485" elapsed="0.113877"/>
+</kw>
+<kw name="Select From List By Value" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:48.314097" level="INFO">Selecting options from selection list 'id:discount_type' by value percent.</msg>
+<arg>${COUPON_TYPE}</arg>
+<arg>${discount_type}</arg>
+<doc>Selects options from selection list ``locator`` by ``values``.</doc>
+<status status="PASS" start="2026-11-19T01:49:48.313645" elapsed="0.133005"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:48.447516" level="INFO">Typing text '10' into text field 'id:coupon_amount'.</msg>
+<arg>${COUPON_AMOUNT}</arg>
+<arg>${amount}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:48.447004" elapsed="0.111701"/>
+</kw>
+<kw name="Press Keys" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:48.559727" level="INFO">Sending key(s) ('TAB',) to id:coupon_amount element.</msg>
+<msg time="2026-11-19T01:49:48.859437" level="INFO">Pressing special key TAB to element.</msg>
+<msg time="2026-11-19T01:49:48.859584" level="INFO">Releasing special key TAB.</msg>
+<arg>${COUPON_AMOUNT}</arg>
+<arg>TAB</arg>
+<doc>Simulates the user pressing key(s) to an element or on the active browser.</doc>
+<status status="PASS" start="2026-11-19T01:49:48.559173" elapsed="0.325907"/>
+</kw>
+<kw name="Scroll Element Into View" owner="SeleniumLibrary">
+<arg>${PUBLISH}</arg>
+<doc>Scrolls the element identified by ``locator`` into view.</doc>
+<status status="PASS" start="2026-11-19T01:49:48.885378" elapsed="0.299992"/>
+</kw>
+<kw name="Wait Until Element Is Enabled" owner="SeleniumLibrary">
+<arg>${PUBLISH}</arg>
+<doc>Waits until the element ``locator`` is enabled.</doc>
+<status status="PASS" start="2026-11-19T01:49:49.185670" elapsed="0.021344"/>
+</kw>
+<kw name="Click Button" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:49.207581" level="INFO">Clicking button 'id:publish'.</msg>
+<arg>${PUBLISH}</arg>
+<doc>Clicks the button identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:49.207259" elapsed="1.654314"/>
+</kw>
+<try>
+<branch type="TRY">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${ADMIN_NOTICE}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:50.862056" elapsed="0.021913"/>
+</kw>
+<status status="PASS" start="2026-11-19T01:49:50.861831" elapsed="0.022278"/>
+</branch>
+<branch type="EXCEPT" assign="${publish_error}">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<var>${diagnostics}</var>
+<arg>return JSON.stringify({url:location.href,status:document.querySelector('#post_status')?.value,publishDisabled:document.querySelector('#publish')?.disabled,invalidFields:[...document.querySelectorAll('#post :invalid')].map(e=&gt;({id:e.id,name:e.name,message:e.validationMessage})),notices:[...document.querySelectorAll('#message,.notice-error,.notice-success')].map(e=&gt;({text:e.innerText,display:getComputedStyle(e).display}))});</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="NOT RUN" start="2026-11-19T01:49:50.884538" elapsed="0.000066"/>
+</kw>
+<kw name="Log" owner="BuiltIn">
+<arg>Coupon publish diagnostics: ${diagnostics}</arg>
+<arg>WARN</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="NOT RUN" start="2026-11-19T01:49:50.884930" elapsed="0.000064"/>
+</kw>
+<kw name="Fail" owner="BuiltIn">
+<arg>${publish_error}</arg>
+<doc>Fails the test or task with the given message and optionally alters its tags.</doc>
+<status status="NOT RUN" start="2026-11-19T01:49:50.885235" elapsed="0.000060"/>
+</kw>
+<status status="NOT RUN" start="2026-11-19T01:49:50.884237" elapsed="0.001179"/>
+</branch>
+<status status="PASS" start="2026-11-19T01:49:50.861748" elapsed="0.023796"/>
+</try>
+<kw name="Current Post Id" owner="staff">
+<kw name="Get Location" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:50.892582" level="INFO">${url} = http://157.85.102.236/shop/wp-admin/post.php?post=1172&amp;action=edit</msg>
+<var>${url}</var>
+<doc>Returns the current browser window URL.</doc>
+<status status="PASS" start="2026-11-19T01:49:50.886567" elapsed="0.006075"/>
+</kw>
+<kw name="Get Regexp Matches" owner="String">
+<msg time="2026-11-19T01:49:50.893207" level="INFO">${matches} = ['1172']</msg>
+<var>${matches}</var>
+<arg>${url}</arg>
+<arg>post=(\\d+)</arg>
+<arg>1</arg>
+<doc>Returns a list of all non-overlapping matches in the given string.</doc>
+<status status="PASS" start="2026-11-19T01:49:50.892903" elapsed="0.000334"/>
+</kw>
+<kw name="Should Not Be Empty" owner="BuiltIn">
+<msg time="2026-11-19T01:49:50.893853" level="INFO">Length is 1.</msg>
+<arg>${matches}</arg>
+<arg>msg=No post id in the URL ${url}</arg>
+<doc>Verifies that the given item is not empty.</doc>
+<status status="PASS" start="2026-11-19T01:49:50.893368" elapsed="0.000550"/>
+</kw>
+<return>
+<value>${matches}[0]</value>
+<status status="PASS" start="2026-11-19T01:49:50.894015" elapsed="0.000067"/>
+</return>
+<msg time="2026-11-19T01:49:50.894263" level="INFO">${post_id} = 1172</msg>
+<var>${post_id}</var>
+<status status="PASS" start="2026-11-19T01:49:50.885891" elapsed="0.008433"/>
+</kw>
+<kw name="Remember For Clean Up" owner="common">
+<kw name="Append To List" owner="Collections">
+<arg>${CLEANUP_IDS}</arg>
+<arg>${post_id}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-19T01:49:50.895065" elapsed="0.000293"/>
+</kw>
+<arg>${post_id}</arg>
+<status status="PASS" start="2026-11-19T01:49:50.894584" elapsed="0.000878"/>
+</kw>
+<kw name="Reload Page" owner="SeleniumLibrary">
+<doc>Simulates user reloading page.</doc>
+<status status="PASS" start="2026-11-19T01:49:50.895602" elapsed="0.883579"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${COUPON_CODE_FIELD}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:51.779477" elapsed="0.046098"/>
+</kw>
+<kw name="Get Value" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:51.846801" level="INFO">${saved_status} = publish</msg>
+<var>${saved_status}</var>
+<arg>id:post_status</arg>
+<doc>Returns the value attribute of the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:51.825877" elapsed="0.020982"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<arg>${saved_status}</arg>
+<arg>publish</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-19T01:49:51.847118" elapsed="0.000394"/>
+</kw>
+<kw name="Textfield Value Should Be" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:51.879231" level="INFO">Content of text field 'id:title' is 'G08UI0120261119014920njcs'.</msg>
+<arg>${COUPON_CODE_FIELD}</arg>
+<arg>${code}</arg>
+<doc>Verifies text field ``locator`` has exactly text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:49:51.847656" elapsed="0.031814"/>
+</kw>
+<kw name="Get Selected List Value" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:51.930152" level="INFO">${saved_type} = percent</msg>
+<var>${saved_type}</var>
+<arg>${COUPON_TYPE}</arg>
+<doc>Returns the value of selected option from selection list ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:51.879811" elapsed="0.050398"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<arg>${saved_type}</arg>
+<arg>${discount_type}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-19T01:49:51.930471" elapsed="0.000415"/>
+</kw>
+<kw name="Get Value" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:51.948412" level="INFO">${saved_amount} = 10</msg>
+<var>${saved_amount}</var>
+<arg>${COUPON_AMOUNT}</arg>
+<doc>Returns the value attribute of the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:51.931039" elapsed="0.017458"/>
+</kw>
+<kw name="Should Be Equal As Numbers" owner="BuiltIn">
+<arg>${saved_amount}</arg>
+<arg>${amount}</arg>
+<doc>Fails if objects are unequal after converting them to real numbers.</doc>
+<status status="PASS" start="2026-11-19T01:49:51.948929" elapsed="0.000637"/>
+</kw>
+<return>
+<value>${post_id}</value>
+<status status="PASS" start="2026-11-19T01:49:51.949665" elapsed="0.000060"/>
+</return>
+<arg>${coupon}</arg>
+<arg>percent</arg>
+<arg>10</arg>
+<doc>Create a coupon (discount type: percent or fixed_cart). Returns its post id.</doc>
+<status status="PASS" start="2026-11-19T01:49:46.966965" elapsed="4.982884"/>
+</kw>
+<kw name="Step Screenshot" owner="common">
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:52.036878" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="ui01-step02-coupon-created.png"&gt;&lt;img src="ui01-step02-coupon-created.png" width="800px"&gt;&lt;/a&gt;</msg>
+<arg>${name}.png</arg>
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="PASS" start="2026-11-19T01:49:51.950757" elapsed="0.086261"/>
+</kw>
+<arg>ui01-step02-coupon-created</arg>
+<status status="PASS" start="2026-11-19T01:49:51.950295" elapsed="0.086835"/>
+</kw>
+<kw name="Customer Finds Product In Shop" owner="customer">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>customer</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:49:52.038158" elapsed="0.000180"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:52.038698" level="INFO">Opening url 'http://157.85.102.236/shop/?post_type=product&amp;orderby=date'</msg>
+<arg>${SHOP}/?post_type=product&amp;orderby=date</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:49:52.038457" elapsed="0.679441"/>
+</kw>
+<kw name="Category Card" owner="customer">
+<return>
+<value>xpath://li[contains(@class,"product")][.//h2[normalize-space()="${name}"]]</value>
+<status status="PASS" start="2026-11-19T01:49:52.718683" elapsed="0.000081"/>
+</return>
+<msg time="2026-11-19T01:49:52.718985" level="INFO">${card} = xpath://li[contains(@class,"product")][.//h2[normalize-space()="G08 UI01 Mug 20261119-014920-njcs"]]</msg>
+<var>${card}</var>
+<arg>${name}</arg>
+<doc>Locator of the product card with this exact name on a listing page.</doc>
+<status status="PASS" start="2026-11-19T01:49:52.718268" elapsed="0.000762"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${card}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:52.719272" elapsed="0.030499"/>
+</kw>
+<kw name="Element Should Contain" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:52.792015" level="INFO">Element 'xpath://li[contains(@class,"product")][.//h2[normalize-space()="G08 UI01 Mug 20261119-014920-njcs"]]' contains text '200.00'.</msg>
+<arg>${card}</arg>
+<arg>${price_text}</arg>
+<doc>Verifies that element ``locator`` contains text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:49:52.750089" elapsed="0.042054"/>
+</kw>
+<arg>${product}</arg>
+<arg>200.00</arg>
+<doc>Open the shop listing (newest first, so our new product is on the first page)
+and check that our product is listed with this price.</doc>
+<status status="PASS" start="2026-11-19T01:49:52.037651" elapsed="0.754624"/>
+</kw>
+<kw name="Step Screenshot" owner="common">
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:52.915902" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="ui01-step03-product-listed.png"&gt;&lt;img src="ui01-step03-product-listed.png" width="800px"&gt;&lt;/a&gt;</msg>
+<arg>${name}.png</arg>
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="PASS" start="2026-11-19T01:49:52.793429" elapsed="0.122623"/>
+</kw>
+<arg>ui01-step03-product-listed</arg>
+<status status="PASS" start="2026-11-19T01:49:52.792790" elapsed="0.123494"/>
+</kw>
+<kw name="Customer Opens Product From Shop" owner="customer">
+<kw name="Category Card" owner="customer">
+<return>
+<value>xpath://li[contains(@class,"product")][.//h2[normalize-space()="${name}"]]</value>
+<status status="PASS" start="2026-11-19T01:49:52.918033" elapsed="0.000082"/>
+</return>
+<msg time="2026-11-19T01:49:52.918309" level="INFO">${card} = xpath://li[contains(@class,"product")][.//h2[normalize-space()="G08 UI01 Mug 20261119-014920-njcs"]]</msg>
+<var>${card}</var>
+<arg>${name}</arg>
+<doc>Locator of the product card with this exact name on a listing page.</doc>
+<status status="PASS" start="2026-11-19T01:49:52.917641" elapsed="0.000758"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:52.918951" level="INFO">Clicking element 'xpath://li[contains(@class,"product")][.//h2[normalize-space()="G08 UI01 Mug 20261119-014920-njcs"]]//h2'.</msg>
+<arg>${card}//h2</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:52.918664" elapsed="1.597644"/>
+</kw>
+<kw name="Product Name Should Be" owner="customer">
+<kw name="Catenate" owner="BuiltIn">
+<msg time="2026-11-19T01:49:54.518363" level="INFO">${heading} = xpath://h1[normalize-space()="G08 UI01 Mug 20261119-014920-njcs"]</msg>
+<var>${heading}</var>
+<arg>SEPARATOR=</arg>
+<arg>${PRODUCT_NAME_H1}</arg>
+<arg>[normalize-space()="${name}"]</arg>
+<doc>Concatenates the given items together and returns the resulted string.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.517214" elapsed="0.001220"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${heading}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.518705" elapsed="0.043482"/>
+</kw>
+<kw name="Element Text Should Be" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:54.563057" level="INFO">Verifying element 'xpath://h1[normalize-space()="G08 UI01 Mug 20261119-014920-njcs"]' contains exact text 'G08 UI01 Mug 20261119-014920-njcs'.</msg>
+<arg>${heading}</arg>
+<arg>${name}</arg>
+<doc>Verifies that element ``locator`` contains exact the text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.562557" elapsed="0.020596"/>
+</kw>
+<arg>${name}</arg>
+<doc>Check the exact product heading without depending on theme-specific CSS classes.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.516671" elapsed="0.066660"/>
+</kw>
+<arg>${product}</arg>
+<doc>Click our product in the shop listing and wait for its product page.</doc>
+<status status="PASS" start="2026-11-19T01:49:52.917019" elapsed="1.666386"/>
+</kw>
+<kw name="Product Page Should Show" owner="customer">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${PRODUCT_PRICE}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.584392" elapsed="0.020344"/>
+</kw>
+<kw name="Element Should Contain" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:54.628027" level="INFO">Element 'xpath:(//div[contains(concat(' ',normalize-space(@class),' '),' wp-block-woocommerce-product-price ')][not(ancestor::li)] | //div[contains(concat(' ',normalize-space(@class),' '),' summary ')]//*[contains(concat(' ',normalize-space(@class),' '),' price ')])[1]' contains text '200.00'.</msg>
+<arg>${PRODUCT_PRICE}</arg>
+<arg>${price_text}</arg>
+<doc>Verifies that element ``locator`` contains text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.604971" elapsed="0.023178"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${PRODUCT_IN_STOCK}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.628407" elapsed="0.018565"/>
+</kw>
+<arg>200.00</arg>
+<status status="PASS" start="2026-11-19T01:49:54.583906" elapsed="0.063212"/>
+</kw>
+<kw name="Step Screenshot" owner="common">
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:54.744294" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="ui01-step04-product-page.png"&gt;&lt;img src="ui01-step04-product-page.png" width="800px"&gt;&lt;/a&gt;</msg>
+<arg>${name}.png</arg>
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.648515" elapsed="0.095926"/>
+</kw>
+<arg>ui01-step04-product-page</arg>
+<status status="PASS" start="2026-11-19T01:49:54.647889" elapsed="0.096696"/>
+</kw>
+<kw name="Customer Adds To Cart" owner="customer">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>customer</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.745959" elapsed="0.000185"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${QUANTITY_INPUT}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.746275" elapsed="0.021713"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>${QUANTITY_INPUT}</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.768253" elapsed="0.049113"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:54.817954" level="INFO">Typing text '0' into text field 'css:form.cart input.qty'.</msg>
+<arg>${QUANTITY_INPUT}</arg>
+<arg>${quantity}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.817632" elapsed="0.079884"/>
+</kw>
+<kw name="Click Button" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:54.898239" level="INFO">Clicking button 'css:form.cart button[name="add-to-cart"]'.</msg>
+<arg>${ADD_TO_CART}</arg>
+<doc>Clicks the button identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.897835" elapsed="0.096520"/>
+</kw>
+<arg>0</arg>
+<doc>Type the quantity on the product page and click Add to cart.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.745428" elapsed="0.249100"/>
+</kw>
+<kw name="Step Screenshot" owner="common">
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:55.421514" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="ui01-step05-quantity-zero.png"&gt;&lt;img src="ui01-step05-quantity-zero.png" width="800px"&gt;&lt;/a&gt;</msg>
+<arg>${name}.png</arg>
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="PASS" start="2026-11-19T01:49:54.995655" elapsed="0.426020"/>
+</kw>
+<arg>ui01-step05-quantity-zero</arg>
+<status status="PASS" start="2026-11-19T01:49:54.995078" elapsed="0.426757"/>
+</kw>
+<kw name="Cart Should Be Empty" owner="customer">
+<kw name="Customer Opens Cart" owner="customer">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>customer</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:49:55.423474" elapsed="0.000276"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:55.424108" level="INFO">Opening url 'http://157.85.102.236/shop/cart/'</msg>
+<arg>${SHOP}/cart/</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:49:55.423945" elapsed="1.816687"/>
+</kw>
+<kw name="Wait For Shop" owner="common">
+<kw name="Wait Until Page Does Not Contain Element" owner="SeleniumLibrary">
+<arg>${LOADING_LAYER}</arg>
+<doc>Waits until the element ``locator`` disappears from the current page.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.241668" elapsed="0.015111"/>
+</kw>
+<doc>Wait until the grey loading layer that WooCommerce puts over the page is gone.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.241053" elapsed="0.015880"/>
+</kw>
+<status status="PASS" start="2026-11-19T01:49:55.423036" elapsed="1.833978"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${CART_EMPTY}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.257228" elapsed="0.015381"/>
+</kw>
+<status status="PASS" start="2026-11-19T01:49:55.422519" elapsed="1.850222"/>
+</kw>
+<kw name="Customer Opens Product" owner="customer">
+<kw name="Customer Searches For" owner="customer">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>customer</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.273843" elapsed="0.000166"/>
+</kw>
+<kw name="Evaluate" owner="BuiltIn">
+<msg time="2026-11-19T01:49:57.274769" level="INFO">${query} = G08+UI01+Mug+20261119-014920-njcs</msg>
+<var>${query}</var>
+<arg>urllib.parse.quote_plus($term)</arg>
+<arg>modules=urllib.parse</arg>
+<doc>Evaluates the given expression in Python and returns the result.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.274179" elapsed="0.000627"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:57.275099" level="INFO">Opening url 'http://157.85.102.236/shop/?s=G08+UI01+Mug+20261119-014920-njcs&amp;post_type=product'</msg>
+<arg>${SHOP}/?s=${query}&amp;post_type=product</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.274937" elapsed="0.654101"/>
+</kw>
+<arg>${name}</arg>
+<status status="PASS" start="2026-11-19T01:49:57.273539" elapsed="0.655647"/>
+</kw>
+<kw name="Product Name Should Be" owner="customer">
+<kw name="Catenate" owner="BuiltIn">
+<msg time="2026-11-19T01:49:57.930507" level="INFO">${heading} = xpath://h1[normalize-space()="G08 UI01 Mug 20261119-014920-njcs"]</msg>
+<var>${heading}</var>
+<arg>SEPARATOR=</arg>
+<arg>${PRODUCT_NAME_H1}</arg>
+<arg>[normalize-space()="${name}"]</arg>
+<doc>Concatenates the given items together and returns the resulted string.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.929954" elapsed="0.000603"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${heading}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.930775" elapsed="0.017872"/>
+</kw>
+<kw name="Element Text Should Be" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:57.949194" level="INFO">Verifying element 'xpath://h1[normalize-space()="G08 UI01 Mug 20261119-014920-njcs"]' contains exact text 'G08 UI01 Mug 20261119-014920-njcs'.</msg>
+<arg>${heading}</arg>
+<arg>${name}</arg>
+<doc>Verifies that element ``locator`` contains exact the text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.948880" elapsed="0.018790"/>
+</kw>
+<arg>${name}</arg>
+<doc>Check the exact product heading without depending on theme-specific CSS classes.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.929418" elapsed="0.038462"/>
+</kw>
+<arg>${product}</arg>
+<doc>Search for the exact product name; with one match the shop opens the product page.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.273134" elapsed="0.694819"/>
+</kw>
+<kw name="Customer Adds To Cart" owner="customer">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>customer</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.968820" elapsed="0.000176"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${QUANTITY_INPUT}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.969124" elapsed="0.017136"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>${QUANTITY_INPUT}</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.986554" elapsed="0.042877"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:58.029994" level="INFO">Typing text '2' into text field 'css:form.cart input.qty'.</msg>
+<arg>${QUANTITY_INPUT}</arg>
+<arg>${quantity}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:58.029678" elapsed="0.085732"/>
+</kw>
+<kw name="Click Button" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:58.116170" level="INFO">Clicking button 'css:form.cart button[name="add-to-cart"]'.</msg>
+<arg>${ADD_TO_CART}</arg>
+<doc>Clicks the button identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:49:58.115672" elapsed="0.848174"/>
+</kw>
+<arg>2</arg>
+<doc>Type the quantity on the product page and click Add to cart.</doc>
+<status status="PASS" start="2026-11-19T01:49:57.968389" elapsed="0.995638"/>
+</kw>
+<kw name="Cart Should Have" owner="customer">
+<kw name="Customer Opens Cart" owner="customer">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>customer</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:49:58.966119" elapsed="0.000288"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:49:58.966902" level="INFO">Opening url 'http://157.85.102.236/shop/cart/'</msg>
+<arg>${SHOP}/cart/</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:49:58.966553" elapsed="1.145519"/>
+</kw>
+<kw name="Wait For Shop" owner="common">
+<kw name="Wait Until Page Does Not Contain Element" owner="SeleniumLibrary">
+<arg>${LOADING_LAYER}</arg>
+<doc>Waits until the element ``locator`` disappears from the current page.</doc>
+<status status="PASS" start="2026-11-19T01:50:00.112952" elapsed="0.007783"/>
+</kw>
+<doc>Wait until the grey loading layer that WooCommerce puts over the page is gone.</doc>
+<status status="PASS" start="2026-11-19T01:50:00.112424" elapsed="0.008516"/>
+</kw>
+<status status="PASS" start="2026-11-19T01:49:58.965641" elapsed="1.155381"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${CART_FORM}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:00.121212" elapsed="0.016903"/>
+</kw>
+<kw name="Wait Until Element Contains" owner="SeleniumLibrary">
+<arg>${CART_FORM}</arg>
+<arg>${name}</arg>
+<doc>Waits until the element ``locator`` contains ``text``.</doc>
+<status status="PASS" start="2026-11-19T01:50:00.138362" elapsed="2.007895"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${CART_QUANTITY}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:02.146600" elapsed="0.019055"/>
+</kw>
+<kw name="Textfield Value Should Be" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:02.200371" level="INFO">Content of text field 'css:.wc-block-cart-items .wc-block-components-quantity-selector__input, form.woocommerce-cart-form input.qty' is '2'.</msg>
+<arg>${CART_QUANTITY}</arg>
+<arg>${quantity}</arg>
+<doc>Verifies text field ``locator`` has exactly text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:50:02.165987" elapsed="0.034544"/>
+</kw>
+<kw name="Wait Until Element Contains" owner="SeleniumLibrary">
+<arg>${CART_SUBTOTAL}</arg>
+<arg>${subtotal_text}</arg>
+<doc>Waits until the element ``locator`` contains ``text``.</doc>
+<status status="PASS" start="2026-11-19T01:50:02.200832" elapsed="0.018128"/>
+</kw>
+<arg>${product}</arg>
+<arg>2</arg>
+<arg>400.00</arg>
+<doc>The cart holds our product with this quantity and item subtotal.</doc>
+<status status="PASS" start="2026-11-19T01:49:58.964918" elapsed="3.254223"/>
+</kw>
+<kw name="Step Screenshot" owner="common">
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:03.493994" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="ui01-step06-cart-400.png"&gt;&lt;img src="ui01-step06-cart-400.png" width="800px"&gt;&lt;/a&gt;</msg>
+<arg>${name}.png</arg>
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="PASS" start="2026-11-19T01:50:02.220273" elapsed="1.273939"/>
+</kw>
+<arg>ui01-step06-cart-400</arg>
+<status status="PASS" start="2026-11-19T01:50:02.219744" elapsed="1.274626"/>
+</kw>
+<kw name="Customer Applies Coupon" owner="customer">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>customer</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:50:03.495872" elapsed="0.000194"/>
+</kw>
+<kw name="Get Element Count" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:03.506993" level="INFO">${collapsed} = 1</msg>
+<var>${collapsed}</var>
+<arg>${COUPON_EXPAND}</arg>
+<doc>Returns the number of elements matching ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:03.496200" elapsed="0.010876"/>
+</kw>
+<if>
+<branch type="IF" condition="${collapsed}">
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:03.507927" level="INFO">Clicking element 'css:.wc-block-components-totals-coupon [role="button"][aria-expanded="false"]'.</msg>
+<arg>${COUPON_EXPAND}</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:03.507638" elapsed="0.082269"/>
+</kw>
+<status status="PASS" start="2026-11-19T01:50:03.507317" elapsed="0.082756"/>
+</branch>
+<status status="PASS" start="2026-11-19T01:50:03.507252" elapsed="0.082907"/>
+</if>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${COUPON_INPUT}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:03.590430" elapsed="0.047248"/>
+</kw>
+<kw name="Press Keys" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:03.638935" level="INFO">Sending key(s) ('CTRL+a', 'BACKSPACE') to css:#wc-block-components-totals-coupon__input-coupon, #coupon_code element.</msg>
+<msg time="2026-11-19T01:50:03.930268" level="INFO">Pressing special key CONTROL down.</msg>
+<msg time="2026-11-19T01:50:03.930405" level="INFO">Sending key a</msg>
+<msg time="2026-11-19T01:50:03.930467" level="INFO">Releasing special key CONTROL.</msg>
+<msg time="2026-11-19T01:50:03.939872" level="INFO">Pressing special key BACKSPACE to element.</msg>
+<msg time="2026-11-19T01:50:03.940018" level="INFO">Releasing special key BACKSPACE.</msg>
+<arg>${COUPON_INPUT}</arg>
+<arg>CTRL+a</arg>
+<arg>BACKSPACE</arg>
+<doc>Simulates the user pressing key(s) to an element or on the active browser.</doc>
+<status status="PASS" start="2026-11-19T01:50:03.638271" elapsed="0.307989"/>
+</kw>
+<kw name="Textfield Value Should Be" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:03.968826" level="INFO">Content of text field 'css:#wc-block-components-totals-coupon__input-coupon, #coupon_code' is ''.</msg>
+<arg>${COUPON_INPUT}</arg>
+<arg>${EMPTY}</arg>
+<doc>Verifies text field ``locator`` has exactly text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:50:03.946585" elapsed="0.022557"/>
+</kw>
+<if>
+<branch type="IF" condition="$code">
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:03.970151" level="INFO">Typing text 'G08WRONG' into text field 'css:#wc-block-components-totals-coupon__input-coupon, #coupon_code'.</msg>
+<arg>${COUPON_INPUT}</arg>
+<arg>${code}</arg>
+<arg>clear=${FALSE}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:03.969732" elapsed="0.057577"/>
+</kw>
+<status status="PASS" start="2026-11-19T01:50:03.969339" elapsed="0.058150"/>
+</branch>
+<status status="PASS" start="2026-11-19T01:50:03.969298" elapsed="0.058286"/>
+</if>
+<kw name="Textfield Value Should Be" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:04.052933" level="INFO">Content of text field 'css:#wc-block-components-totals-coupon__input-coupon, #coupon_code' is 'G08WRONG'.</msg>
+<arg>${COUPON_INPUT}</arg>
+<arg>${code}</arg>
+<doc>Verifies text field ``locator`` has exactly text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.027795" elapsed="0.025302"/>
+</kw>
+<kw name="Wait Until Element Is Enabled" owner="SeleniumLibrary">
+<arg>${APPLY_COUPON}</arg>
+<doc>Waits until the element ``locator`` is enabled.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.053383" elapsed="0.023981"/>
+</kw>
+<kw name="Click Button" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:04.078044" level="INFO">Clicking button 'css:button.wc-block-components-totals-coupon__button, button[name="apply_coupon"]'.</msg>
+<arg>${APPLY_COUPON}</arg>
+<doc>Clicks the button identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.077672" elapsed="0.086410"/>
+</kw>
+<kw name="Wait For Shop" owner="common">
+<kw name="Wait Until Page Does Not Contain Element" owner="SeleniumLibrary">
+<arg>${LOADING_LAYER}</arg>
+<doc>Waits until the element ``locator`` disappears from the current page.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.165434" elapsed="0.011747"/>
+</kw>
+<doc>Wait until the grey loading layer that WooCommerce puts over the page is gone.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.164664" elapsed="0.012692"/>
+</kw>
+<arg>G08WRONG</arg>
+<status status="PASS" start="2026-11-19T01:50:03.495280" elapsed="0.682146"/>
+</kw>
+<kw name="Coupon Error Should Be Shown" owner="customer">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${COUPON_ERROR}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.178465" elapsed="0.445096"/>
+</kw>
+<kw name="Get Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:04.645037" level="INFO">${message} = Coupon "g08wrong" cannot be applied because it does not exist.</msg>
+<var>${message}</var>
+<arg>${COUPON_ERROR}</arg>
+<doc>Returns the text value of the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.623867" elapsed="0.021246"/>
+</kw>
+<kw name="Log" owner="BuiltIn">
+<msg time="2026-11-19T01:50:04.646044" level="INFO">Coupon error shown: Coupon "g08wrong" cannot be applied because it does not exist.</msg>
+<arg>Coupon error shown: ${message}</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.645519" elapsed="0.000614"/>
+</kw>
+<doc>The guide gives no exact wording, so we check that an error is shown and log its text.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.177978" elapsed="0.468296"/>
+</kw>
+<kw name="Cart Should Have No Discount" owner="customer">
+<kw name="Page Should Not Contain Element" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:04.657332" level="INFO">Current page does not contain element 'css:.wc-block-components-totals-discount &gt; .wc-block-components-totals-item__value, .cart_totals .cart-discount .amount'.</msg>
+<arg>${CART_DISCOUNT}</arg>
+<doc>Verifies that element ``locator`` is not found on the current page.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.647198" elapsed="0.010248"/>
+</kw>
+<status status="PASS" start="2026-11-19T01:50:04.646826" elapsed="0.010731"/>
+</kw>
+<kw name="Step Screenshot" owner="common">
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:04.749020" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="ui01-step07-wrong-coupon.png"&gt;&lt;img src="ui01-step07-wrong-coupon.png" width="800px"&gt;&lt;/a&gt;</msg>
+<arg>${name}.png</arg>
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.658585" elapsed="0.090558"/>
+</kw>
+<arg>ui01-step07-wrong-coupon</arg>
+<status status="PASS" start="2026-11-19T01:50:04.657995" elapsed="0.091301"/>
+</kw>
+<kw name="Customer Applies Coupon" owner="customer">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>customer</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.750479" elapsed="0.000252"/>
+</kw>
+<kw name="Get Element Count" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:04.762800" level="INFO">${collapsed} = 0</msg>
+<var>${collapsed}</var>
+<arg>${COUPON_EXPAND}</arg>
+<doc>Returns the number of elements matching ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.750940" elapsed="0.011985"/>
+</kw>
+<if>
+<branch type="IF" condition="${collapsed}">
+<kw name="Click Element" owner="SeleniumLibrary">
+<arg>${COUPON_EXPAND}</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="NOT RUN" start="2026-11-19T01:50:04.763446" elapsed="0.000049"/>
+</kw>
+<status status="NOT RUN" start="2026-11-19T01:50:04.763147" elapsed="0.000430"/>
+</branch>
+<status status="PASS" start="2026-11-19T01:50:04.763107" elapsed="0.000550"/>
+</if>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${COUPON_INPUT}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.763786" elapsed="0.021085"/>
+</kw>
+<kw name="Press Keys" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:04.785647" level="INFO">Sending key(s) ('CTRL+a', 'BACKSPACE') to css:#wc-block-components-totals-coupon__input-coupon, #coupon_code element.</msg>
+<msg time="2026-11-19T01:50:05.065656" level="INFO">Pressing special key CONTROL down.</msg>
+<msg time="2026-11-19T01:50:05.065745" level="INFO">Sending key a</msg>
+<msg time="2026-11-19T01:50:05.065788" level="INFO">Releasing special key CONTROL.</msg>
+<msg time="2026-11-19T01:50:05.077818" level="INFO">Pressing special key BACKSPACE to element.</msg>
+<msg time="2026-11-19T01:50:05.077908" level="INFO">Releasing special key BACKSPACE.</msg>
+<arg>${COUPON_INPUT}</arg>
+<arg>CTRL+a</arg>
+<arg>BACKSPACE</arg>
+<doc>Simulates the user pressing key(s) to an element or on the active browser.</doc>
+<status status="PASS" start="2026-11-19T01:50:04.785258" elapsed="0.305464"/>
+</kw>
+<kw name="Textfield Value Should Be" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:05.114593" level="INFO">Content of text field 'css:#wc-block-components-totals-coupon__input-coupon, #coupon_code' is ''.</msg>
+<arg>${COUPON_INPUT}</arg>
+<arg>${EMPTY}</arg>
+<doc>Verifies text field ``locator`` has exactly text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:50:05.090954" elapsed="0.023752"/>
+</kw>
+<if>
+<branch type="IF" condition="$code">
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:05.115541" level="INFO">Typing text 'G08UI0120261119014920njcs' into text field 'css:#wc-block-components-totals-coupon__input-coupon, #coupon_code'.</msg>
+<arg>${COUPON_INPUT}</arg>
+<arg>${code}</arg>
+<arg>clear=${FALSE}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:05.115170" elapsed="0.070708"/>
+</kw>
+<status status="PASS" start="2026-11-19T01:50:05.114866" elapsed="0.071257"/>
+</branch>
+<status status="PASS" start="2026-11-19T01:50:05.114831" elapsed="0.071376"/>
+</if>
+<kw name="Textfield Value Should Be" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:05.211106" level="INFO">Content of text field 'css:#wc-block-components-totals-coupon__input-coupon, #coupon_code' is 'G08UI0120261119014920njcs'.</msg>
+<arg>${COUPON_INPUT}</arg>
+<arg>${code}</arg>
+<doc>Verifies text field ``locator`` has exactly text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:50:05.186412" elapsed="0.024806"/>
+</kw>
+<kw name="Wait Until Element Is Enabled" owner="SeleniumLibrary">
+<arg>${APPLY_COUPON}</arg>
+<doc>Waits until the element ``locator`` is enabled.</doc>
+<status status="PASS" start="2026-11-19T01:50:05.211464" elapsed="0.018345"/>
+</kw>
+<kw name="Click Button" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:05.230361" level="INFO">Clicking button 'css:button.wc-block-components-totals-coupon__button, button[name="apply_coupon"]'.</msg>
+<arg>${APPLY_COUPON}</arg>
+<doc>Clicks the button identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:05.230041" elapsed="0.070436"/>
+</kw>
+<kw name="Wait For Shop" owner="common">
+<kw name="Wait Until Page Does Not Contain Element" owner="SeleniumLibrary">
+<arg>${LOADING_LAYER}</arg>
+<doc>Waits until the element ``locator`` disappears from the current page.</doc>
+<status status="PASS" start="2026-11-19T01:50:05.301390" elapsed="0.009391"/>
+</kw>
+<doc>Wait until the grey loading layer that WooCommerce puts over the page is gone.</doc>
+<status status="PASS" start="2026-11-19T01:50:05.300854" elapsed="0.010164"/>
+</kw>
+<arg>${coupon}</arg>
+<status status="PASS" start="2026-11-19T01:50:04.749910" elapsed="0.561254"/>
+</kw>
+<kw name="Cart Discount And Total Should Be" owner="customer">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${CART_DISCOUNT}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:05.312195" elapsed="0.446875"/>
+</kw>
+<kw name="Wait Until Element Contains" owner="SeleniumLibrary">
+<arg>${CART_DISCOUNT}</arg>
+<arg>${discount_text}</arg>
+<doc>Waits until the element ``locator`` contains ``text``.</doc>
+<status status="PASS" start="2026-11-19T01:50:05.759314" elapsed="0.013847"/>
+</kw>
+<kw name="Wait Until Element Contains" owner="SeleniumLibrary">
+<arg>${CART_TOTAL}</arg>
+<arg>${total_text}</arg>
+<doc>Waits until the element ``locator`` contains ``text``.</doc>
+<status status="PASS" start="2026-11-19T01:50:05.773556" elapsed="1.692448"/>
+</kw>
+<arg>40.00</arg>
+<arg>360.00</arg>
+<status status="PASS" start="2026-11-19T01:50:05.311689" elapsed="2.154494"/>
+</kw>
+<kw name="Cart Should Keep Coupon" owner="customer">
+<kw name="Convert To Lower Case" owner="String">
+<msg time="2026-11-19T01:50:07.468155" level="INFO">${lower} = g08ui0120261119014920njcs</msg>
+<var>${lower}</var>
+<arg>${code}</arg>
+<doc>Converts string to lower case.</doc>
+<status status="PASS" start="2026-11-19T01:50:07.467807" elapsed="0.000408"/>
+</kw>
+<kw name="Wait Until Element Contains" owner="SeleniumLibrary">
+<arg>${APPLIED_COUPONS}</arg>
+<arg>${lower}</arg>
+<doc>Waits until the element ``locator`` contains ``text``.</doc>
+<status status="PASS" start="2026-11-19T01:50:07.468453" elapsed="0.024826"/>
+</kw>
+<arg>${coupon}</arg>
+<status status="PASS" start="2026-11-19T01:50:07.467083" elapsed="0.026497"/>
+</kw>
+<kw name="Step Screenshot" owner="common">
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:09.034128" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="ui01-step08-discount-360.png"&gt;&lt;img src="ui01-step08-discount-360.png" width="800px"&gt;&lt;/a&gt;</msg>
+<arg>${name}.png</arg>
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="PASS" start="2026-11-19T01:50:07.494708" elapsed="1.539577"/>
+</kw>
+<arg>ui01-step08-discount-360</arg>
+<status status="PASS" start="2026-11-19T01:50:07.494181" elapsed="1.540231"/>
+</kw>
+<kw name="Customer Opens Checkout" owner="customer">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>customer</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:50:09.035239" elapsed="0.000171"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:09.035701" level="INFO">Opening url 'http://157.85.102.236/shop/checkout/'</msg>
+<arg>${SHOP}/checkout/</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:50:09.035527" elapsed="0.552423"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${BILLING_FIRST_NAME}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:09.588198" elapsed="0.016700"/>
+</kw>
+<status status="PASS" start="2026-11-19T01:50:09.034866" elapsed="0.570165"/>
+</kw>
+<kw name="Go Back" owner="SeleniumLibrary">
+<doc>Simulates the user clicking the back button on their browser.</doc>
+<status status="PASS" start="2026-11-19T01:50:09.605466" elapsed="0.026137"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${CART_FORM}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:09.632096" elapsed="0.018570"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${CART_QUANTITY}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:09.651161" elapsed="2.099548"/>
+</kw>
+<kw name="Textfield Value Should Be" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:11.774261" level="INFO">Content of text field 'css:.wc-block-cart-items .wc-block-components-quantity-selector__input, form.woocommerce-cart-form input.qty' is '2'.</msg>
+<arg>${CART_QUANTITY}</arg>
+<arg>2</arg>
+<doc>Verifies text field ``locator`` has exactly text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:50:11.751203" elapsed="0.024012"/>
+</kw>
+<kw name="Cart Discount And Total Should Be" owner="customer">
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${CART_DISCOUNT}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:11.777817" elapsed="0.017105"/>
+</kw>
+<kw name="Wait Until Element Contains" owner="SeleniumLibrary">
+<arg>${CART_DISCOUNT}</arg>
+<arg>${discount_text}</arg>
+<doc>Waits until the element ``locator`` contains ``text``.</doc>
+<status status="PASS" start="2026-11-19T01:50:11.795244" elapsed="0.016068"/>
+</kw>
+<kw name="Wait Until Element Contains" owner="SeleniumLibrary">
+<arg>${CART_TOTAL}</arg>
+<arg>${total_text}</arg>
+<doc>Waits until the element ``locator`` contains ``text``.</doc>
+<status status="PASS" start="2026-11-19T01:50:11.811636" elapsed="0.013734"/>
+</kw>
+<arg>40.00</arg>
+<arg>360.00</arg>
+<status status="PASS" start="2026-11-19T01:50:11.776674" elapsed="0.048878"/>
+</kw>
+<kw name="Cart Should Keep Coupon" owner="customer">
+<kw name="Convert To Lower Case" owner="String">
+<msg time="2026-11-19T01:50:11.826967" level="INFO">${lower} = g08ui0120261119014920njcs</msg>
+<var>${lower}</var>
+<arg>${code}</arg>
+<doc>Converts string to lower case.</doc>
+<status status="PASS" start="2026-11-19T01:50:11.826744" elapsed="0.000265"/>
+</kw>
+<kw name="Wait Until Element Contains" owner="SeleniumLibrary">
+<arg>${APPLIED_COUPONS}</arg>
+<arg>${lower}</arg>
+<doc>Waits until the element ``locator`` contains ``text``.</doc>
+<status status="PASS" start="2026-11-19T01:50:11.827161" elapsed="0.017960"/>
+</kw>
+<arg>${coupon}</arg>
+<status status="PASS" start="2026-11-19T01:50:11.826235" elapsed="0.019123"/>
+</kw>
+<kw name="Step Screenshot" owner="common">
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:13.469756" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="ui01-step09-after-back.png"&gt;&lt;img src="ui01-step09-after-back.png" width="800px"&gt;&lt;/a&gt;</msg>
+<arg>${name}.png</arg>
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="PASS" start="2026-11-19T01:50:11.846552" elapsed="1.623367"/>
+</kw>
+<arg>ui01-step09-after-back</arg>
+<status status="PASS" start="2026-11-19T01:50:11.846003" elapsed="1.624082"/>
+</kw>
+<kw name="Customer Places Order" owner="customer">
+<kw name="Customer Opens Checkout" owner="customer">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>customer</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:50:13.472345" elapsed="0.000189"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:13.472759" level="INFO">Opening url 'http://157.85.102.236/shop/checkout/'</msg>
+<arg>${SHOP}/checkout/</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:50:13.472655" elapsed="0.656185"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${BILLING_FIRST_NAME}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:14.129366" elapsed="0.036775"/>
+</kw>
+<status status="PASS" start="2026-11-19T01:50:13.471968" elapsed="0.694387"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:14.167123" level="INFO">Typing text 'Load' into text field 'id:billing-first_name'.</msg>
+<arg>${BILLING_FIRST_NAME}</arg>
+<arg>${CUSTOMER_FIRST_NAME}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:14.166646" elapsed="0.156982"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:14.324298" level="INFO">Typing text 'Test' into text field 'id:billing-last_name'.</msg>
+<arg>${BILLING_LAST_NAME}</arg>
+<arg>${CUSTOMER_LAST_NAME}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:14.323936" elapsed="0.156921"/>
+</kw>
+<kw name="Select From List By Value" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:14.481663" level="INFO">Selecting options from selection list 'id:billing-country' by value TH.</msg>
+<arg>${BILLING_COUNTRY}</arg>
+<arg>TH</arg>
+<doc>Selects options from selection list ``locator`` by ``values``.</doc>
+<status status="PASS" start="2026-11-19T01:50:14.481214" elapsed="0.105670"/>
+</kw>
+<kw name="Wait For Shop" owner="common">
+<kw name="Wait Until Page Does Not Contain Element" owner="SeleniumLibrary">
+<arg>${LOADING_LAYER}</arg>
+<doc>Waits until the element ``locator`` disappears from the current page.</doc>
+<status status="PASS" start="2026-11-19T01:50:14.587931" elapsed="0.013756"/>
+</kw>
+<doc>Wait until the grey loading layer that WooCommerce puts over the page is gone.</doc>
+<status status="PASS" start="2026-11-19T01:50:14.587313" elapsed="0.014564"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:14.602670" level="INFO">Typing text '1 Test Road' into text field 'id:billing-address_1'.</msg>
+<arg>${BILLING_ADDRESS}</arg>
+<arg>${CUSTOMER_ADDRESS}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:14.602198" elapsed="0.249809"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:14.852754" level="INFO">Typing text 'Bangkok' into text field 'id:billing-city'.</msg>
+<arg>${BILLING_CITY}</arg>
+<arg>${CUSTOMER_CITY}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:14.852347" elapsed="0.160109"/>
+</kw>
+<kw name="Select From List By Value" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:15.013141" level="INFO">Selecting options from selection list 'id:billing-state' by value TH-10.</msg>
+<arg>${BILLING_STATE}</arg>
+<arg>${CUSTOMER_STATE}</arg>
+<doc>Selects options from selection list ``locator`` by ``values``.</doc>
+<status status="PASS" start="2026-11-19T01:50:15.012720" elapsed="0.107884"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:15.121364" level="INFO">Typing text '10200' into text field 'id:billing-postcode'.</msg>
+<arg>${BILLING_POSTCODE}</arg>
+<arg>${CUSTOMER_POSTCODE}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:15.120875" elapsed="0.170368"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:15.292197" level="INFO">Typing text '0800000000' into text field 'id:billing-phone'.</msg>
+<arg>${BILLING_PHONE}</arg>
+<arg>${CUSTOMER_PHONE}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:15.291647" elapsed="0.180243"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:15.472571" level="INFO">Typing text 'g08.ui01.20261119-014920-njcs@example.com' into text field 'id:email'.</msg>
+<arg>${BILLING_EMAIL}</arg>
+<arg>${email}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:15.472173" elapsed="0.380415"/>
+</kw>
+<kw name="Wait For Shop" owner="common">
+<kw name="Wait Until Page Does Not Contain Element" owner="SeleniumLibrary">
+<arg>${LOADING_LAYER}</arg>
+<doc>Waits until the element ``locator`` disappears from the current page.</doc>
+<status status="PASS" start="2026-11-19T01:50:15.853223" elapsed="0.009139"/>
+</kw>
+<doc>Wait until the grey loading layer that WooCommerce puts over the page is gone.</doc>
+<status status="PASS" start="2026-11-19T01:50:15.852866" elapsed="0.009681"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${PAY_CASH_ON_DELIVERY}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:15.862785" elapsed="0.227762"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:16.091133" level="INFO">Clicking element 'id:radio-control-wc-payment-method-options-cod'.</msg>
+<arg>${PAY_CASH_ON_DELIVERY}</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:16.090816" elapsed="0.072460"/>
+</kw>
+<kw name="Scroll Element Into View" owner="SeleniumLibrary">
+<arg>${PLACE_ORDER}</arg>
+<doc>Scrolls the element identified by ``locator`` into view.</doc>
+<status status="PASS" start="2026-11-19T01:50:16.163568" elapsed="0.291736"/>
+</kw>
+<kw name="Wait For Shop" owner="common">
+<kw name="Wait Until Page Does Not Contain Element" owner="SeleniumLibrary">
+<arg>${LOADING_LAYER}</arg>
+<doc>Waits until the element ``locator`` disappears from the current page.</doc>
+<status status="PASS" start="2026-11-19T01:50:16.456129" elapsed="0.007282"/>
+</kw>
+<doc>Wait until the grey loading layer that WooCommerce puts over the page is gone.</doc>
+<status status="PASS" start="2026-11-19T01:50:16.455659" elapsed="0.007860"/>
+</kw>
+<kw name="Wait Until Element Is Enabled" owner="SeleniumLibrary">
+<arg>${PLACE_ORDER}</arg>
+<doc>Waits until the element ``locator`` is enabled.</doc>
+<status status="PASS" start="2026-11-19T01:50:16.463680" elapsed="0.018289"/>
+</kw>
+<kw name="Click Button" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:16.482502" level="INFO">Clicking button 'css:button.wc-block-components-checkout-place-order-button, #place_order'.</msg>
+<arg>${PLACE_ORDER}</arg>
+<doc>Clicks the button identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:16.482202" elapsed="0.105017"/>
+</kw>
+<kw name="Wait Until Location Contains" owner="SeleniumLibrary">
+<arg>/checkout/order-received/</arg>
+<arg>timeout=40s</arg>
+<doc>Waits until the current URL contains ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:50:16.587627" elapsed="1.212226"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${ORDER_RECEIVED_HEADING}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:17.800090" elapsed="0.029303"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${ORDER_DETAILS}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:17.829722" elapsed="0.019932"/>
+</kw>
+<kw name="Get Location" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:17.854423" level="INFO">${url} = http://157.85.102.236/shop/checkout/order-received/1173/?key=wc_order_KxJ1EW9VybPOL</msg>
+<var>${url}</var>
+<doc>Returns the current browser window URL.</doc>
+<status status="PASS" start="2026-11-19T01:50:17.849909" elapsed="0.004578"/>
+</kw>
+<kw name="Get Regexp Matches" owner="String">
+<msg time="2026-11-19T01:50:17.855887" level="INFO">${numbers} = ['1173']</msg>
+<var>${numbers}</var>
+<arg>${url}</arg>
+<arg>/order-received/(\\d+)/</arg>
+<arg>1</arg>
+<doc>Returns a list of all non-overlapping matches in the given string.</doc>
+<status status="PASS" start="2026-11-19T01:50:17.854989" elapsed="0.000938"/>
+</kw>
+<kw name="Length Should Be" owner="BuiltIn">
+<msg time="2026-11-19T01:50:17.856578" level="INFO">Length is 1.</msg>
+<arg>${numbers}</arg>
+<arg>1</arg>
+<doc>Verifies that the length of the given item is correct.</doc>
+<status status="PASS" start="2026-11-19T01:50:17.856091" elapsed="0.000579"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-11-19T01:50:17.857365" level="INFO">${number} = 1173</msg>
+<var>${number}</var>
+<arg>${numbers}[0]</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-11-19T01:50:17.856854" elapsed="0.000592"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath://main//*[normalize-space()="${number}"]</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:17.857690" elapsed="0.023719"/>
+</kw>
+<return>
+<value>${number}</value>
+<status status="PASS" start="2026-11-19T01:50:17.881627" elapsed="0.000110"/>
+</return>
+<msg time="2026-11-19T01:50:17.881981" level="INFO">${order} = 1173</msg>
+<var>${order}</var>
+<arg>g08.ui01.${RUN_ID}@example.com</arg>
+<doc>Fill fake billing details, choose Cash on delivery and place the order. Returns the order number.</doc>
+<status status="PASS" start="2026-11-19T01:50:13.471174" elapsed="4.410846"/>
+</kw>
+<kw name="Order Received Page Should Show" owner="customer">
+<for flavor="IN">
+<iter>
+<kw name="Wait Until Element Contains" owner="SeleniumLibrary">
+<arg>${ORDER_DETAILS}</arg>
+<arg>${text}</arg>
+<doc>Waits until the element ``locator`` contains ``text``.</doc>
+<status status="PASS" start="2026-11-19T01:50:17.883208" elapsed="0.017778"/>
+</kw>
+<var name="${text}">G08 UI01 Mug 20261119-014920-njcs</var>
+<status status="PASS" start="2026-11-19T01:50:17.883070" elapsed="0.018024"/>
+</iter>
+<iter>
+<kw name="Wait Until Element Contains" owner="SeleniumLibrary">
+<arg>${ORDER_DETAILS}</arg>
+<arg>${text}</arg>
+<doc>Waits until the element ``locator`` contains ``text``.</doc>
+<status status="PASS" start="2026-11-19T01:50:17.901447" elapsed="0.024272"/>
+</kw>
+<var name="${text}">40.00</var>
+<status status="PASS" start="2026-11-19T01:50:17.901276" elapsed="0.024568"/>
+</iter>
+<iter>
+<kw name="Wait Until Element Contains" owner="SeleniumLibrary">
+<arg>${ORDER_DETAILS}</arg>
+<arg>${text}</arg>
+<doc>Waits until the element ``locator`` contains ``text``.</doc>
+<status status="PASS" start="2026-11-19T01:50:17.926210" elapsed="0.021041"/>
+</kw>
+<var name="${text}">360.00</var>
+<status status="PASS" start="2026-11-19T01:50:17.926016" elapsed="0.021342"/>
+</iter>
+<var>${text}</var>
+<value>@{texts}</value>
+<status status="PASS" start="2026-11-19T01:50:17.882896" elapsed="0.064529"/>
+</for>
+<arg>${product}</arg>
+<arg>40.00</arg>
+<arg>360.00</arg>
+<status status="PASS" start="2026-11-19T01:50:17.882563" elapsed="0.064965"/>
+</kw>
+<kw name="Step Screenshot" owner="common">
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:18.036323" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="ui01-step10-order-received.png"&gt;&lt;img src="ui01-step10-order-received.png" width="800px"&gt;&lt;/a&gt;</msg>
+<arg>${name}.png</arg>
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="PASS" start="2026-11-19T01:50:17.948410" elapsed="0.088080"/>
+</kw>
+<arg>ui01-step10-order-received</arg>
+<status status="PASS" start="2026-11-19T01:50:17.947979" elapsed="0.088629"/>
+</kw>
+<kw name="Staff Opens Order" owner="staff">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>staff</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:50:18.037494" elapsed="0.000786"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:18.038643" level="INFO">Opening url 'http://157.85.102.236/shop/wp-admin/admin.php?page=wc-orders&amp;action=edit&amp;id=1173'</msg>
+<arg>${ORDER_EDIT_URL}${order_number}</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:50:18.038479" elapsed="1.052574"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${ORDER_ITEMS}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:19.091410" elapsed="0.025522"/>
+</kw>
+<arg>${order}</arg>
+<status status="PASS" start="2026-11-19T01:50:18.037051" elapsed="1.080056"/>
+</kw>
+<kw name="Order Status Should Be" owner="staff">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:19.118410" level="INFO">Executing JavaScript:
+return document.getElementById('order_status').value;
+Without any arguments.</msg>
+<msg time="2026-11-19T01:50:19.128775" level="INFO">${value} = wc-processing</msg>
+<var>${value}</var>
+<arg>return document.getElementById('order_status').value;</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-11-19T01:50:19.118155" elapsed="0.010704"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<arg>${value}</arg>
+<arg>${status}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-19T01:50:19.129259" elapsed="0.000498"/>
+</kw>
+<arg>wc-processing</arg>
+<doc>Status values look like wc-processing, wc-completed, wc-on-hold, wc-cancelled.</doc>
+<status status="PASS" start="2026-11-19T01:50:19.117612" elapsed="0.012239"/>
+</kw>
+<kw name="Order Should Show" owner="staff">
+<kw name="Element Should Contain" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:19.169241" level="INFO">Element 'id:order_line_items' contains text 'G08 UI01 Mug 20261119-014920-njcs'.</msg>
+<arg>${ORDER_ITEMS}</arg>
+<arg>${product_name}</arg>
+<doc>Verifies that element ``locator`` contains text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:50:19.131012" elapsed="0.038456"/>
+</kw>
+<if>
+<branch type="IF" condition="$coupon_code">
+<kw name="Convert To Lower Case" owner="String">
+<msg time="2026-11-19T01:50:19.170610" level="INFO">${lower} = g08ui0120261119014920njcs</msg>
+<var>${lower}</var>
+<arg>${coupon_code}</arg>
+<doc>Converts string to lower case.</doc>
+<status status="PASS" start="2026-11-19T01:50:19.170204" elapsed="0.000463"/>
+</kw>
+<kw name="Element Should Contain" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:19.198330" level="INFO">Element 'css:.wc-used-coupons' contains text 'g08ui0120261119014920njcs'.</msg>
+<arg>${ORDER_COUPONS}</arg>
+<arg>${lower}</arg>
+<doc>Verifies that element ``locator`` contains text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:50:19.170922" elapsed="0.027629"/>
+</kw>
+<status status="PASS" start="2026-11-19T01:50:19.169747" elapsed="0.028912"/>
+</branch>
+<status status="PASS" start="2026-11-19T01:50:19.169685" elapsed="0.029048"/>
+</if>
+<arg>${product}</arg>
+<arg>${coupon}</arg>
+<doc>The order lines contain the product, and the order lists the coupon (codes are stored in lower case).</doc>
+<status status="PASS" start="2026-11-19T01:50:19.130339" elapsed="0.068480"/>
+</kw>
+<kw name="Step Screenshot" owner="common">
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:19.581655" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="ui01-step11-staff-order.png"&gt;&lt;img src="ui01-step11-staff-order.png" width="800px"&gt;&lt;/a&gt;</msg>
+<arg>${name}.png</arg>
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="PASS" start="2026-11-19T01:50:19.199809" elapsed="0.381994"/>
+</kw>
+<arg>ui01-step11-staff-order</arg>
+<status status="PASS" start="2026-11-19T01:50:19.199387" elapsed="0.382533"/>
+</kw>
+<kw name="Product Stock Should Be" owner="staff">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>staff</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:50:19.583078" elapsed="0.000218"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:19.583648" level="INFO">Opening url 'http://157.85.102.236/shop/wp-admin/post.php?post=1171&amp;action=edit'</msg>
+<arg>${SHOP}/wp-admin/post.php?post=${product_id}&amp;action=edit</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:50:19.583452" elapsed="3.812126"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${INVENTORY_TAB}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:23.396044" elapsed="0.042355"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:23.438968" level="INFO">Clicking element 'css:a[href="#inventory_product_data"]'.</msg>
+<arg>${INVENTORY_TAB}</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:23.438677" elapsed="0.117378"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${STOCK_QUANTITY}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:23.556319" elapsed="0.044822"/>
+</kw>
+<kw name="Textfield Value Should Be" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:23.633044" level="INFO">Content of text field 'id:_stock' is '8'.</msg>
+<arg>${STOCK_QUANTITY}</arg>
+<arg>${expected}</arg>
+<doc>Verifies text field ``locator`` has exactly text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:50:23.601416" elapsed="0.031778"/>
+</kw>
+<arg>${product_id}</arg>
+<arg>8</arg>
+<status status="PASS" start="2026-11-19T01:50:19.582525" elapsed="4.050829"/>
+</kw>
+<kw name="Staff Opens Order" owner="staff">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>staff</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:50:23.634229" elapsed="0.000170"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:23.634637" level="INFO">Opening url 'http://157.85.102.236/shop/wp-admin/admin.php?page=wc-orders&amp;action=edit&amp;id=1173'</msg>
+<arg>${ORDER_EDIT_URL}${order_number}</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:50:23.634523" elapsed="3.982425"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${ORDER_ITEMS}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:27.617271" elapsed="0.021264"/>
+</kw>
+<arg>${order}</arg>
+<status status="PASS" start="2026-11-19T01:50:23.633828" elapsed="4.004845"/>
+</kw>
+<kw name="Staff Sets Order Status" owner="staff">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>staff</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:50:27.639542" elapsed="0.000173"/>
+</kw>
+<kw name="Set Select By Script" owner="common">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:27.640440" level="INFO">Executing JavaScript:
+var s = document.getElementById('order_status');if (s) { if (window.jQuery) { jQuery(s).val('wc-completed').trigger('change'); } else { s.value = 'wc-completed'; s.dispatchEvent(new Event('change')); } }
+Without any arguments.</msg>
+<arg>var s = document.getElementById('${element_id}');</arg>
+<arg>if (s) { if (window.jQuery) { jQuery(s).val('${value}').trigger('change'); } else { s.value = '${value}'; s.dispatchEvent(new Event('change')); } }</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-11-19T01:50:27.640195" elapsed="0.007626"/>
+</kw>
+<arg>order_status</arg>
+<arg>${status}</arg>
+<doc>Set a (possibly select2-enhanced) select element by id, if the page has it.</doc>
+<status status="PASS" start="2026-11-19T01:50:27.639874" elapsed="0.008165"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:27.648563" level="INFO">Clicking element 'css:button[name="save"]'.</msg>
+<arg>${ORDER_SAVE}</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:27.648284" elapsed="4.877794"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${ORDER_ITEMS}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:32.526592" elapsed="0.034092"/>
+</kw>
+<kw name="Order Status Should Be" owner="staff">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:32.561574" level="INFO">Executing JavaScript:
+return document.getElementById('order_status').value;
+Without any arguments.</msg>
+<msg time="2026-11-19T01:50:32.566792" level="INFO">${value} = wc-completed</msg>
+<var>${value}</var>
+<arg>return document.getElementById('order_status').value;</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-11-19T01:50:32.561414" elapsed="0.005429"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<arg>${value}</arg>
+<arg>${status}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-19T01:50:32.567113" elapsed="0.000427"/>
+</kw>
+<arg>${status}</arg>
+<doc>Status values look like wc-processing, wc-completed, wc-on-hold, wc-cancelled.</doc>
+<status status="PASS" start="2026-11-19T01:50:32.560981" elapsed="0.006641"/>
+</kw>
+<arg>wc-completed</arg>
+<status status="PASS" start="2026-11-19T01:50:27.639125" elapsed="4.928566"/>
+</kw>
+<kw name="Step Screenshot" owner="common">
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:32.661022" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="ui01-step13-completed.png"&gt;&lt;img src="ui01-step13-completed.png" width="800px"&gt;&lt;/a&gt;</msg>
+<arg>${name}.png</arg>
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="PASS" start="2026-11-19T01:50:32.568597" elapsed="0.092827"/>
+</kw>
+<arg>ui01-step13-completed</arg>
+<status status="PASS" start="2026-11-19T01:50:32.568111" elapsed="0.093441"/>
+</kw>
+<kw name="Product Stock Should Be" owner="staff">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>staff</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:50:32.662653" elapsed="0.000182"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:32.663345" level="INFO">Opening url 'http://157.85.102.236/shop/wp-admin/post.php?post=1171&amp;action=edit'</msg>
+<arg>${SHOP}/wp-admin/post.php?post=${product_id}&amp;action=edit</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:50:32.663043" elapsed="2.663071"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${INVENTORY_TAB}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:35.326419" elapsed="0.048470"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:35.375471" level="INFO">Clicking element 'css:a[href="#inventory_product_data"]'.</msg>
+<arg>${INVENTORY_TAB}</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:35.375150" elapsed="0.109145"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${STOCK_QUANTITY}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:35.484592" elapsed="0.046861"/>
+</kw>
+<kw name="Textfield Value Should Be" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:35.584575" level="INFO">Content of text field 'id:_stock' is '8'.</msg>
+<arg>${STOCK_QUANTITY}</arg>
+<arg>${expected}</arg>
+<doc>Verifies text field ``locator`` has exactly text ``expected``.</doc>
+<status status="PASS" start="2026-11-19T01:50:35.531706" elapsed="0.053017"/>
+</kw>
+<arg>${product_id}</arg>
+<arg>8</arg>
+<status status="PASS" start="2026-11-19T01:50:32.662109" elapsed="2.922763"/>
+</kw>
+<kw name="Step Screenshot" owner="common">
+<kw name="Capture Page Screenshot" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:35.687266" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="ui01-step14-stock-still-8.png"&gt;&lt;img src="ui01-step14-stock-still-8.png" width="800px"&gt;&lt;/a&gt;</msg>
+<arg>${name}.png</arg>
+<doc>Takes a screenshot of the current page and embeds it into a log file.</doc>
+<status status="PASS" start="2026-11-19T01:50:35.585927" elapsed="0.101472"/>
+</kw>
+<arg>ui01-step14-stock-still-8</arg>
+<status status="PASS" start="2026-11-19T01:50:35.585349" elapsed="0.102165"/>
+</kw>
+<kw name="End Test" owner="common" type="TEARDOWN">
+<kw name="Run Keyword And Ignore Error" owner="BuiltIn">
+<kw name="Run Keyword If Test Failed" owner="BuiltIn">
+<arg>Log Page Structure</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<status status="PASS" start="2026-11-19T01:50:35.689288" elapsed="0.000316"/>
+</kw>
+<arg>Run Keyword If Test Failed</arg>
+<arg>Log Page Structure</arg>
+<doc>Runs the given keyword with the given arguments and ignores possible errorw.</doc>
+<status status="PASS" start="2026-11-19T01:50:35.688654" elapsed="0.001047"/>
+</kw>
+<for flavor="IN">
+<iter>
+<kw name="Run Keyword And Ignore Error" owner="BuiltIn">
+<kw name="Staff Trashes Post" owner="staff">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>staff</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:50:35.691149" elapsed="0.000294"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:35.691865" level="INFO">Opening url 'http://157.85.102.236/shop/wp-admin/post.php?post=1171&amp;action=edit'</msg>
+<arg>${SHOP}/wp-admin/post.php?post=${post_id}&amp;action=edit</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:50:35.691615" elapsed="6.519062"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${MOVE_TO_TRASH}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:50:42.210952" elapsed="0.045337"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:42.256868" level="INFO">Clicking element 'css:#delete-action a.submitdelete'.</msg>
+<arg>${MOVE_TO_TRASH}</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:50:42.256548" elapsed="6.991551"/>
+</kw>
+<arg>${post_id}</arg>
+<doc>Clean-up: move one of this test's own products or coupons to the trash.</doc>
+<status status="PASS" start="2026-11-19T01:50:35.690663" elapsed="13.557592"/>
+</kw>
+<arg>Staff Trashes Post</arg>
+<arg>${post_id}</arg>
+<doc>Runs the given keyword with the given arguments and ignores possible errorw.</doc>
+<status status="PASS" start="2026-11-19T01:50:35.690218" elapsed="13.558115"/>
+</kw>
+<var name="${post_id}">1171</var>
+<status status="PASS" start="2026-11-19T01:50:35.690047" elapsed="13.558369"/>
+</iter>
+<iter>
+<kw name="Run Keyword And Ignore Error" owner="BuiltIn">
+<kw name="Staff Trashes Post" owner="staff">
+<kw name="Switch Browser" owner="SeleniumLibrary">
+<arg>staff</arg>
+<doc>Switches between active browsers using ``index_or_alias``.</doc>
+<status status="PASS" start="2026-11-19T01:50:49.250159" elapsed="0.000170"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:50:49.250600" level="INFO">Opening url 'http://157.85.102.236/shop/wp-admin/post.php?post=1172&amp;action=edit'</msg>
+<arg>${SHOP}/wp-admin/post.php?post=${post_id}&amp;action=edit</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-11-19T01:50:49.250449" elapsed="10.841765"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>${MOVE_TO_TRASH}</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-11-19T01:51:00.092604" elapsed="0.024873"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-11-19T01:51:00.118366" level="INFO">Clicking element 'css:#delete-action a.submitdelete'.</msg>
+<arg>${MOVE_TO_TRASH}</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-11-19T01:51:00.117855" elapsed="2.356238"/>
+</kw>
+<arg>${post_id}</arg>
+<doc>Clean-up: move one of this test's own products or coupons to the trash.</doc>
+<status status="PASS" start="2026-11-19T01:50:49.249729" elapsed="13.224548"/>
+</kw>
+<arg>Staff Trashes Post</arg>
+<arg>${post_id}</arg>
+<doc>Runs the given keyword with the given arguments and ignores possible errorw.</doc>
+<status status="PASS" start="2026-11-19T01:50:49.248971" elapsed="13.225399"/>
+</kw>
+<var name="${post_id}">1172</var>
+<status status="PASS" start="2026-11-19T01:50:49.248730" elapsed="13.225698"/>
+</iter>
+<var>${post_id}</var>
+<value>@{CLEANUP_IDS}</value>
+<status status="PASS" start="2026-11-19T01:50:35.689821" elapsed="26.784671"/>
+</for>
+<kw name="Close All Browsers" owner="SeleniumLibrary">
+<doc>Closes all open browsers and resets the browser cache.</doc>
+<status status="PASS" start="2026-11-19T01:51:02.474735" elapsed="4.663424"/>
+</kw>
+<doc>Move this test's own products and coupons to the trash, then close both browsers.</doc>
+<status status="PASS" start="2026-11-19T01:50:35.688151" elapsed="31.450303"/>
+</kw>
+<doc>Goal: a product and a 10 % coupon made by staff can be bought by a guest,
+the discount is shown to both sides, and stock is reduced once (ST-01).</doc>
+<status status="PASS" start="2026-11-19T01:49:20.310531" elapsed="106.828359"/>
+</test>
+<doc>UI-01, automated from system test case ST-01.
+Staff and customer use two separate browsers (aliases "staff" and "customer").</doc>
+<status status="PASS" start="2026-11-19T01:49:19.683774" elapsed="107.456265"/>
+</suite>
+<statistics>
+<total>
+<stat pass="1" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat name="Ui 01 Coupon Purchase" id="s1" pass="1" fail="0" skip="0">Ui 01 Coupon Purchase</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>
