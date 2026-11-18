@@ -134,8 +134,8 @@ Staff use a normal browser window (wp-admin); the customer uses a separate priva
 |---|---|---|---|---|---|
 | 1 | Staff creates the product with stock management on | `G08 ST01 Mug <run-id>`, price 200, stock 10 | Product is published, stock 10 | | |
 | 2 | Staff creates the coupon | `G08ST01<run-id>`, percentage discount, 10 | Coupon is saved | | |
-| 3 | Customer searches for the product | `G08 ST01 Mug <run-id>` | Product is found | | |
-| 4 | Customer opens the product page | — | Name, price 200 THB, in stock | | |
+| 3 | Customer opens Shop and finds the product in the list | Shop page (menu → Shop) | Our product is listed with ฿200.00 | | |
+| 4 | Customer opens the product page | Click the product in the list | Name, price 200 THB, in stock | | |
 | 5 | Set quantity 0 and click Add to cart (unusual) | Quantity `0` | Not added (record whether the browser or the shop blocks it) | | |
 | 6 | Add to cart | Quantity `2` | Cart: our product, quantity 2, 2 × 200 = 400 THB | | |
 | 7 | Apply a wrong coupon (unusual) | `G08WRONG` | An error message, no discount | | |
@@ -204,8 +204,8 @@ Features from the guide (§3 "What the application can do"), with the steps that
 
 | Feature (guide) | Side | ST-01 | ST-02 | ST-03 |
 |---|---|---|---|---|
-| Browse catalog (sorting) | Customer | | | step 3 |
-| Search | Customer | step 3 | steps 3–4 | |
+| Browse catalog (shop listing, sorting) | Customer | step 3 | | step 3 |
+| Search | Customer | | steps 3–4 | |
 | Categories | Customer | | step 2 | step 3 |
 | Product detail | Customer | step 4 | step 4 | |
 | Cart (add, change quantity, remove, coupons) | Customer | steps 5–9 | steps 5–8 | steps 4–8 |

@@ -22,12 +22,14 @@ UI-01 Coupon Purchase
     Staff Creates Coupon    ${coupon}    percent    10
     Step Screenshot    ui01-step02-coupon-created
 
-    # Step 3: customer searches for the product and finds it
-    Customer Opens Product    ${product}
-    Step Screenshot    ui01-step03-product-found
+    # Step 3: customer opens Shop and finds the product in the list at 200.00
+    Customer Finds Product In Shop    ${product}    200.00
+    Step Screenshot    ui01-step03-product-listed
 
-    # Step 4: the product page shows the price and that it is in stock
+    # Step 4: customer clicks the product; the page shows the price and that it is in stock
+    Customer Opens Product From Shop    ${product}
     Product Page Should Show    200.00
+    Step Screenshot    ui01-step04-product-page
 
     # Step 5 (unusual): quantity 0 is not added
     Customer Adds To Cart    0

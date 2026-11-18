@@ -25,6 +25,25 @@ Customer Opens Product
     Wait Until Element Is Visible    ${PRODUCT_NAME_H1}
     Element Text Should Be    ${PRODUCT_NAME_H1}    ${name}
 
+Customer Finds Product In Shop
+    [Documentation]    Open the shop listing (newest first, so our new product is on the first page)
+    ...    and check that our product is listed with this price.
+    [Arguments]    ${name}    ${price_text}
+    Switch Browser    customer
+    Go To    ${SHOP}/?post_type=product&orderby=date
+    ${card}=    Category Card    ${name}
+    Wait Until Element Is Visible    ${card}
+    Element Should Contain    ${card}    ${price_text}
+
+Customer Opens Product From Shop
+    [Documentation]    Click our product in the shop listing and wait for its product page.
+    [Arguments]    ${name}
+    ${card}=    Category Card    ${name}
+    # Clicking the product title works whether the link is inside or around the title.
+    Click Element    ${card}//h2
+    Wait Until Element Is Visible    ${PRODUCT_NAME_H1}
+    Element Text Should Be    ${PRODUCT_NAME_H1}    ${name}
+
 Product Page Should Show
     [Arguments]    ${price_text}
     Element Should Contain    ${PRODUCT_PRICE}    ${price_text}

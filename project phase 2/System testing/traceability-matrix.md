@@ -4,8 +4,8 @@ Features from the shop's API guide (§3 "What the application can do"), with the
 
 | Feature (guide) | Side | ST-01 | ST-02 | ST-03 |
 |---|---|---|---|---|
-| Browse catalog (sorting) | Customer | | | step 3 |
-| Search | Customer | step 3 | steps 3–4 | |
+| Browse catalog (shop listing, sorting) | Customer | step 3 | | step 3 |
+| Search | Customer | | steps 3–4 | |
 | Categories | Customer | | step 2 | step 3 |
 | Product detail | Customer | step 4 | step 4 | |
 | Cart (add, change quantity, remove, coupons) | Customer | steps 5–9 | steps 5–8 | steps 4–8 |
