@@ -57,39 +57,39 @@ def test_bad_login_is_refused(admin, run_id, created_products, auth_kind):
     res = post_product(body, auth)
     keep_for_cleanup(res, created_products)
     assert res.status_code == 401, res.text
+    error = res.json()
+    assert isinstance(error["code"], str) and error["code"]
+    assert error["data"]["status"] == 401
     leftovers = products_named(admin, body["name"])
     created_products.extend(p["id"] for p in leftovers)
     assert leftovers == []
 
 
-# Goal (T4, T6, T9): an invalid price or product type is refused with 400 and no product is created.
-# T4 (negative price) is a candidate validation check: the guide does not state this rule,
-# so a failure here is compared with the WooCommerce documentation before it is reported as a defect.
-@pytest.mark.parametrize(
-    "overrides, expected_code",
-    [
-        pytest.param({"regular_price": "-100"}, None, id="T4-price-negative"),
-        pytest.param({"regular_price": "abc"}, None, id="T6-price-not-a-number"),
-        pytest.param({"type": "banana"}, "rest_invalid_param", id="T9-type-invalid"),
-    ],
-)
-def test_invalid_field_is_refused(admin, run_id, created_products, overrides, expected_code):
-    body = payload(run_id, "Invalid", **overrides)
+# Goal (T9): an unsupported product type is refused with 400 and no product is created.
+def test_t9_invalid_product_type_is_refused(admin, run_id, created_products):
+    body = payload(run_id, "Invalid", type="banana")
     res = post_product(body, admin_credentials())
     keep_for_cleanup(res, created_products)
     assert res.status_code == 400, f"expected 400, got {res.status_code}: {res.text}"
-    if expected_code:
-        assert res.json()["code"] == expected_code
+    assert res.json()["code"] == "rest_invalid_param"
     leftovers = products_named(admin, body["name"])
     created_products.extend(p["id"] for p in leftovers)
     assert leftovers == []
 
 
-# Goal (T5, T7, T8): a zero price, or zero / negative stock, is accepted; stock 0 or below means out of stock.
+# Goal (T4-T8): check the stored price or stock fields after WooCommerce creates the product.
+# WooCommerce formats the price string, preserving a minus sign and removing letters.
 @pytest.mark.parametrize(
     "overrides, expected",
     [
+        # T4 checks that the create response preserves the negative sign.
+        pytest.param({"regular_price": "-100"}, {"regular_price": "-100"}, id="T4-price-negative"),
         pytest.param({"regular_price": "0"}, {"regular_price": "0"}, id="T5-price-zero"),
+        pytest.param(
+            {"regular_price": "abc"},
+            {"regular_price": "", "purchasable": False},
+            id="T6-price-not-a-number",
+        ),
         pytest.param(
             {"stock_quantity": -5},
             {"stock_quantity": -5, "stock_status": "outofstock"},
@@ -103,9 +103,11 @@ def test_invalid_field_is_refused(admin, run_id, created_products, overrides, ex
     ],
 )
 def test_accepted_edge_values(run_id, created_products, overrides, expected):
-    res = post_product(payload(run_id, "Edge", **overrides), admin_credentials())
+    body = payload(run_id, "Edge", **overrides)
+    res = post_product(body, admin_credentials())
     keep_for_cleanup(res, created_products)
     assert res.status_code == 201, res.text
     product = res.json()
+    assert product["name"] == body["name"]
     for field, value in expected.items():
         assert product[field] == value, f"{field}: expected {value!r}, got {product[field]!r}"

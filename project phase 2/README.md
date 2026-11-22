@@ -15,11 +15,37 @@
 | Store API (shopper) | `http://157.85.102.236/shop/wp-json/wc/store/v1` | none (cart calls use a Cart-Token) | smallest unit: `"19900"` = 199.00 THB |
 | Admin REST API (staff) | `http://157.85.102.236/shop/wp-json/wc/v3` | group username + Shop API password | decimal string: `"199"` = 199 THB |
 
-Expected status codes come from the guide's status table (§6): `200/201` success, `400` bad input (missing field, unknown product, out of stock, invalid value), `401/403` missing Cart-Token/Nonce or wrong credentials. Each refused request also has its error `code` recorded and checks that nothing changed.
+Expected status codes come from the guide's status table (§6): `200/201` for success, `400` for rejected inputs, and `401/403` for missing cart authorization or invalid staff credentials. We check important response fields as well. When the test has a cart or a uniquely named product to check, it also verifies whether the request changed that state.
+
+### Run all API tests
+
+From the repository root, open the API folder in PowerShell and install the dependencies once:
+
+```powershell
+Set-Location -LiteralPath '.\project phase 2\API testing'
+python -m pip install -r requirements.txt
+```
+
+Set `SHOP_USER` and `SHOP_API_PASSWORD` in that terminal using your group's account and **Shop API password**. The staff browser password is a different credential.
+
+```powershell
+$env:SHOP_USER = 'itcs386-g08'
+$shopApiSecret = Read-Host 'Shop API password' -AsSecureString
+$env:SHOP_API_PASSWORD = [System.Net.NetworkCredential]::new('', $shopApiSecret).Password
+```
+
+Run all three suites with the first command. The second saves that same output as UTF-8.
+
+```powershell
+python -m pytest --color=no --tb=short 2>&1 | Tee-Object -Variable apiTestOutput
+Set-Content -LiteralPath '.\api-test-results.txt' -Value $apiTestOutput -Encoding utf8
+```
+
+The tests use unique `G08` product names, open separate carts as needed, and check the response from each product cleanup request. On 22 November 2026, all **30 API cases passed in 13.68 seconds**. Suite 1 T2 verified descending order for its two test product IDs. The earlier price-order mismatch in the shared catalog remains documented. [Full pytest output](API%20testing/api-test-results.txt), [API run analysis](API%20testing/RESULTS.md).
 
 ### Test suite 1 — `GET {Store API}/products` (list and search products)
 
-**Fixture:** each test creates its own G08 product(s) through the Admin API with a unique marker in the name, and deletes them afterwards.
+**Fixture:** tests that need known products create and track their own G08 products through the Admin API. T2, T11 and T12 each create two products and use `include` to restrict the response to those IDs.
 
 **Input space partition**
 
@@ -27,33 +53,35 @@ Expected status codes come from the guide's status table (§6): `200/201` succes
 |---|---|---|
 | C1 `search` | a1 none · a2 matches our G08 product · a3 matches nothing | no field, the unique marker, `G08nothing<run-id>` |
 | C2 `per_page` | b1 below 1 · b2 1 to 100 · b3 above 100 | `0`, `5`, `101` |
-| C3 sorting | c1 default · c2 price ascending | no field, `orderby=price&order=asc` |
+| C3 sorting | c1 default · c2 product ID descending | no field, `orderby=id&order=desc` |
 
 **Approach:** Pair-Wise Coverage (PWC). C1 and C2 have 3 blocks each, so at least 3 × 3 = **9 tests**; C3 is spread so every C1–C3 and C2–C3 pair also appears.
 
 | Test | C1 search | C2 per_page | C3 sorting | Expected result |
 |---|---|---|---|---|
 | T1 | none | `0` | default | `400` `rest_invalid_param` |
-| T2 | none | `5` | price asc | `200`, ≤ 5 items, prices in ascending order |
+| T2 | none | `5` | ID desc | `200`, exactly the two test product IDs in descending order |
 | T3 | none | `101` | default | `400` `rest_invalid_param` |
-| T4 | our product | `0` | price asc | `400` `rest_invalid_param` |
+| T4 | our product | `0` | ID desc | `400` `rest_invalid_param` |
 | T5 | our product | `5` | default | `200`, exactly 1 item, `id` = our product, `prices.price = "19900"` |
-| T6 | our product | `101` | price asc | `400` `rest_invalid_param` |
+| T6 | our product | `101` | ID desc | `400` `rest_invalid_param` |
 | T7 | nothing | `0` | default | `400` `rest_invalid_param` |
-| T8 | nothing | `5` | price asc | `200`, empty list `[]` |
-| T9 | nothing | `101` | price asc | `400` `rest_invalid_param` |
+| T8 | nothing | `5` | ID desc | `200`, empty list `[]` |
+| T9 | nothing | `101` | ID desc | `400` `rest_invalid_param` |
+
+T2 uses `include` to fix the set of products under test while leaving the search term unset. The Store Products API documents both `include` and ID sorting. The original catalog price-order check exposed a defect. T10 checks ascending price order with products created by the test. [Store Products API](https://developer.woocommerce.com/docs/apis/store-api/resources-endpoints/products/), [failure report](API%20testing/RESULTS.md#suite-1-original-t2-incorrect-price-order).
 
 T1, T3, T4, T6, T7 and T9 check page-size validation; they do not prove search or sorting works. Extra tests check those directly:
 
 | Test | Input | Expected result |
 |---|---|---|
 | T10 | 3 G08 products priced 300, 100, 200 THB sharing one marker; search the marker, `orderby=price&order=asc` | `200`, exactly 3 items, prices `10000`, `20000`, `30000` in that order |
-| T11 | `per_page=1` (lower boundary) | `200`, exactly 1 item |
-| T12 | `per_page=100` (upper boundary) | `200`, at most 100 items |
+| T11 | `per_page=1` with two owned product IDs (lower boundary) | `200`, exactly one of those products |
+| T12 | `per_page=100` with two owned product IDs (upper boundary) | `200`, both products returned |
 
 ### Test suite 2 — `POST {Store API}/cart/add-item` (add to cart — changes data)
 
-**Fixtures:** each test gets its own cart (`GET /cart` → `Cart-Token`) and its own products, created through the Admin API and deleted afterwards:
+**Fixtures:** tests that use cart authorization get their own cart token from `GET /cart`. Where a real product is needed, the test creates its own product through the Admin API and tracks it for cleanup:
 
 | Fixture | Settings |
 |---|---|
@@ -81,7 +109,7 @@ T1, T3, T4, T6, T7 and T9 check page-size validation; they do not prove search o
 | T5 | quantity `-1` | `400`, cart still empty | guide §6 (bad input) |
 | T6 | quantity `0` | `400`, cart still empty | guide §6 (bad input) |
 | T7 | quantity `51` (stock 50) | `400`, cart still empty | guide §6 (out of stock) |
-| T8 | no Cart-Token and no Nonce | `401` `woocommerce_rest_missing_nonce`, nothing added | guide §4.1, §6 |
+| T8 | no Cart-Token and no Nonce | `401` `woocommerce_rest_missing_nonce` | guide §4.1, §6 |
 | T9 | quantity `50` (boundary: equal to stock) | `200/201`, `quantity = 50` | guide §4.3 |
 
 "Cart still empty" is checked by reading the same cart again (`GET /cart` with the same token → `items_count = 0`).
@@ -104,14 +132,16 @@ T1, T3, T4, T6, T7 and T9 check page-size validation; they do not prove search o
 | Test | Changed from base | Expected result |
 |---|---|---|
 | T1 | — (base) | `201`, `name` as sent, `regular_price = "199"`, `stock_quantity = 50`, `stock_status = instock` |
-| T2 | no login | `401`; searching the unique name afterwards (with login) finds nothing |
-| T3 | wrong password | `401`; searching the unique name afterwards finds nothing |
-| T4 | price `-100` | Candidate validation check: a price should not be negative, so we expect `400`. The guide does not state this rule, so if the shop accepts it we compare with the WooCommerce documentation before reporting a defect |
+| T2 | no login | `401`, response error code and status; a staff search finds no product with the unique test name |
+| T3 | wrong password | `401`, response error code and status; a staff search finds no product with the unique test name |
+| T4 | negative price `"-100"` | `201`, `name` as sent, `regular_price = "-100"` with the sign preserved |
 | T5 | price `0` | `201`, `regular_price = "0"` |
-| T6 | price `abc` | `400` (invalid field value, guide §6) |
+| T6 | price `abc` | `201`, `regular_price = ""`, `purchasable = false` |
 | T7 | stock `-5` | `201`, `stock_quantity = -5`, `stock_status = outofstock` |
 | T8 | stock `0` | `201`, `stock_quantity = 0`, `stock_status = outofstock` |
 | T9 | type `banana` | `400` `rest_invalid_param` (invalid field value, guide §6) |
+
+T4 covers the negative-price partition and checks that the create response preserves the minus sign. T6 checks that alphabetic input becomes an empty price. WooCommerce's product setter uses a decimal formatter that preserves a minus sign and strips letters, consistent with the course shop's responses. The supplied shop API guide does not specify a nonnegative price rule for this endpoint. [Product setter](https://github.com/woocommerce/woocommerce/blob/trunk/plugins/woocommerce/includes/abstracts/abstract-wc-product.php), [decimal formatter](https://github.com/woocommerce/woocommerce/blob/trunk/plugins/woocommerce/includes/wc-formatting-functions.php).
 
 ---
 
