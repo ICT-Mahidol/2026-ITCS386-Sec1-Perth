@@ -48,7 +48,7 @@ This baseline is from the terminal output recorded during the progress presentat
 
 ### Suite 3 T4: negative regular price
 
-**Classification:** Unsupported expectation in the original test. The supplied guide does not specify a nonnegative price constraint for this endpoint.
+**Classification:** Unsupported expectation in the original test. The *WooCommerce Shop: API Guide* does not specify a nonnegative price constraint for this endpoint. [Course API guide reference](../README.md#course-api-guide).
 
 - **Request:** Staff `POST /shop/wp-json/wc/v3/products` with `regular_price: "-100"`.
 - **Original expectation:** HTTP `400`, product creation refused.

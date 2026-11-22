@@ -15,7 +15,11 @@
 | Store API (shopper) | `http://157.85.102.236/shop/wp-json/wc/store/v1` | none (cart calls use a Cart-Token) | smallest unit: `"19900"` = 199.00 THB |
 | Admin REST API (staff) | `http://157.85.102.236/shop/wp-json/wc/v3` | group username + Shop API password | decimal string: `"199"` = 199 THB |
 
-Expected status codes come from the guide's status table (§6): `200/201` for success, `400` for rejected inputs, and `401/403` for missing cart authorization or invalid staff credentials. We check important response fields as well. When the test has a cart or a uniquely named product to check, it also verifies whether the request changed that state.
+### Course API guide
+
+The API test tables use *WooCommerce Shop: API Guide*, provided in ITCS386 MyCourses. References to the guide point to §4.1 (*Cart-Token*), §4.2 (*Products*), §4.3 (*Cart*), or §6 (*Status codes*).
+
+Section 6 gives the general HTTP status expectations. Successful requests return `200` or `201`, rejected inputs return `400`, and authorization failures can return `401` or `403`. The tests also check important response fields, including specific error codes returned by the course shop, and verify cart or product state where applicable.
 
 ### Run all API tests
 
@@ -100,7 +104,7 @@ T1, T3, T4, T6, T7 and T9 check page-size validation; they do not prove search o
 
 **Approach:** Base Choice Coverage (BCC), base = (a1, b3, c1) → 1 + 3 + 3 + 1 = **8 tests**, plus 1 boundary value test → **9 tests**
 
-| Test | Changed from base | Expected result | Source |
+| Test | Changed from base | Expected result | [Course guide section](#course-api-guide) |
 |---|---|---|---|
 | T1 | — (base) | `200/201`, 1 item, `id` = base product, `quantity = 1`, `totals.total_items = "19900"` (item total, before shipping) | guide §4.3 |
 | T2 | product does not exist | `400`, cart still empty | guide §6 (unknown product) |
