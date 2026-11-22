@@ -1,7 +1,7 @@
 # Project 2 — Testing the WooCommerce Shop (Group 8)
 
 - **System:** http://157.85.102.236/shop/ (WooCommerce, THB, Cash on delivery only)
-- **Team:** 6688013 Korawit, 6688021 Apinut, 6688030 Sarach, 6688173 Passakorn
+- **Team:** 6688013 Korawit Chantavilaiying, 6688021 Apinut Cotivongsa, 6688030 Sarach Islam, 6688173 Passakorn Piboonmahachotikul
 - **Tools:** pytest (API) · manual test cases (System) · Robot Framework + SeleniumLibrary (UI) · k6 (Performance)
 - **Rules:** every product, coupon and name we create starts with `G08` and includes a run id (date-time + short random suffix); only fake data (`@example.com`, `0800000000`); we only change or delete records that our own tests created.
 - **Scope:** we test only features whose behaviour is documented in the shop's API guide or the project description.
