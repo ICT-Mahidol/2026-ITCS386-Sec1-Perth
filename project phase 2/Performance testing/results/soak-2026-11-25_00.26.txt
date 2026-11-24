@@ -1,0 +1,41 @@
+     ✓ cart: new Cart-Token received
+
+     █ browse
+
+       ✓ browse: 200 with a list
+
+     █ category
+
+       ✓ category: 200 with a list
+
+     █ search
+
+       ✓ search: 200 with a list
+
+     █ product
+
+       ✓ product: 200, the right product
+
+     █ cart
+
+       ✓ add: item is in the cart
+       ✓ remove: item is gone
+
+   ✓ checks.........................: 100.00% ✓ 25263    ✗ 0    
+     data_received..................: 250 MB  65 kB/s
+     data_sent......................: 6.0 MB  1.6 kB/s
+     group_duration.................: avg=453.59ms min=54.32ms med=108.38ms max=12.17s   p(90)=1.71s    p(95)=1.97s   
+     http_req_blocked...............: avg=9.37µs   min=0s      med=0s       max=16.41ms  p(90)=0s       p(95)=0s      
+     http_req_connecting............: avg=9.31µs   min=0s      med=0s       max=16.41ms  p(90)=0s       p(95)=0s      
+   ✓ http_req_duration..............: avg=127.35ms min=54.32ms med=89.8ms   max=8.26s    p(90)=136.53ms p(95)=171.36ms
+       { expected_response:true }...: avg=127.35ms min=54.32ms med=89.8ms   max=8.26s    p(90)=136.53ms p(95)=171.36ms
+   ✓ http_req_failed................: 0.00%   ✓ 0        ✗ 25267
+     http_req_receiving.............: avg=2.59ms   min=0s      med=768.2µs  max=174.21ms p(90)=6.32ms   p(95)=6.8ms   
+     http_req_sending...............: avg=620ns    min=0s      med=0s       max=3.51ms   p(90)=0s       p(95)=0s      
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s       max=0s       p(90)=0s       p(95)=0s      
+     http_req_waiting...............: avg=124.75ms min=53.18ms med=88.67ms  max=8.18s    p(90)=131.52ms p(95)=165.37ms
+     http_reqs......................: 25267   6.570618/s
+     iteration_duration.............: avg=13.28s   min=8.99s   med=13.12s   max=35.17s   p(90)=14.93s   p(95)=15.46s  
+     iterations.....................: 4208    1.09428/s
+     vus............................: 1       min=0      max=15 
+     vus_max........................: 15      min=15     max=15 
