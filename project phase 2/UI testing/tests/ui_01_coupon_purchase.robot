@@ -35,6 +35,7 @@ UI-01 Coupon Purchase
     Customer Adds To Cart    0
     Step Screenshot    ui01-step05-quantity-zero
     Cart Should Be Empty
+    Step Screenshot    ui01-step05b-cart-empty
 
     # Step 6: add quantity 2 -> 2 x 200 = 400 THB
     Customer Opens Product    ${product}
@@ -51,6 +52,7 @@ UI-01 Coupon Purchase
     # Step 8: the real coupon gives 10 % x 400 = 40 THB off, 400 - 40 = 360 THB
     Customer Applies Coupon    ${coupon}
     Cart Discount And Total Should Be    40.00    360.00
+    Cart Should Keep Coupon    ${coupon}
     Step Screenshot    ui01-step08-discount-360
 
     # Step 9 (outside normal flow): go to checkout, press Back, the cart and coupon are kept
@@ -59,21 +61,27 @@ UI-01 Coupon Purchase
     Wait Until Element Is Visible    ${CART_PRODUCT_NAME}
     Textfield Value Should Be    ${CART_QUANTITY}    2
     Cart Discount And Total Should Be    40.00    360.00
+    Cart Should Keep Coupon    ${coupon}
     Step Screenshot    ui01-step09-after-back
 
     # Step 10: place the order (fake address, Cash on delivery)
     ${order}=    Customer Places Order    g08.ui01.${RUN_ID}@example.com
     Order Received Page Should Show    ${product}    40.00    360.00
+    Order Received Line Should Be    ${product}    2    400.00
+    Order Received Totals Should Be    400.00    40.00    360.00
     Step Screenshot    ui01-step10-order-received
 
     # Step 11: staff opens that order: Processing, our product, the coupon
     Staff Opens Order    ${order}
     Order Status Should Be    wc-processing
     Order Should Show    ${product}    ${coupon}
+    Order Line Should Be    ${product}    2    200.00    360.00
+    Order Totals Should Be    400.00    40.00    360.00
     Step Screenshot    ui01-step11-staff-order
 
     # Step 12: stock went from 10 to 8 when the order was placed
     Product Stock Should Be    ${product_id}    8
+    Step Screenshot    ui01-step12-stock-8
 
     # Step 13: staff marks the order Completed
     Staff Opens Order    ${order}
