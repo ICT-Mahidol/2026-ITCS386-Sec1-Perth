@@ -290,3 +290,39 @@ p95 is the 95th percentile of `http_req_duration` (HTTP request time, not full p
 - **User counts:** proposed starting values. All groups share one server, so loads stay small; they may be adjusted after a short baseline run.
 - **Stress levels:** each level is held 3 minutes so p95 and errors can be read per level, to see at which level problems start.
 - **Back to normal after the spike:** the first time, after dropping back to 5 VUs, that p95 < 1 s and errors < 1 % hold for two consecutive 30-second windows.
+
+### Answers to the questions
+
+**1. How many virtual users can the system serve before the response time goes above 1 second?**
+
+About 40 VUs comfortably, and about 50 VUs at most. At 40 VUs the median window p95 was 324 to 410 ms, and only 1 of 38 windows across the two runs went above 1 s (1.17 s, in run 1). On the ramp from 40 to 60 VUs the first window above 1 s came at 52 VUs (run 1, 760 s) and 55 VUs (run 2, 770 s). At 60 VUs every window was above 1 s (median p95 1.5 to 1.7 s). Earlier, at 20 VUs, the p95 was 134 ms in both stress runs and 168 ms in the clean average-load run.
+
+**2. In the stress test, at how many virtual users does the system start to show problems?**
+
+Slowdown starts at about 40 VUs, and the clear problem begins above 50 VUs. At 20 VUs the shop scales linearly (9.2 req/s) and the p95 is about 134 ms. At 40 VUs the request rate is 18 req/s, close to the limit, and the median p95 rises to 324 to 410 ms, about 2.5 to 3 times the 20-VU value. The request rate then stays at about 19 to 21 req/s from 60 VUs up to 100 VUs, so adding users only adds waiting time. The p95 grows to about 3.0 to 3.2 s at 80 VUs and 4.6 to 5.0 s at 100 VUs. No errors appeared even at 100 VUs, with `http_req_failed` at 0.00% and 100% of checks passing. The shop gets slower instead of failing. The p95 recovered to about 300 ms or less once the VU count fell back to about 33 VUs during ramp-down, within about 20 seconds of the load dropping through 40 VUs.
+
+**3. In the soak test, do the response time or the error rate get worse as the test goes on?**
+
+No. In soak run 2 (alone, 02:16 to 03:20, 15 VUs, 64 minutes) the error rate was 0.00% and all 25,731 checks passed. Response time stayed flat:
+
+| Window | Avg response time | Median window p95 |
+|---|---|---|
+| First 10 minutes | 96 ms | 129 ms |
+| Last 10 minutes | 96 ms | 129 ms |
+| First 30 minutes | 96 ms | 129 ms |
+| Last 30 minutes | 95 ms | 130 ms |
+
+The clean part of soak run 1 (23:47:30 to 00:26, about 39 minutes) gave the same result: 92 ms average in the first 10 minutes and 94 ms in the last. A test of 64 minutes at 15 VUs cannot rule out slow problems that appear after hours, such as a memory leak.
+
+**4. In the spike test, how long does the system take to return to normal service after the spike?**
+
+About 10 seconds, measured in 10-second windows, so we report "within 10 to 20 seconds". In spike run 2 the load jumped from 5 to 80 VUs and held for about 70 seconds. The p95 during the hold was 3.1 to 3.6 s, against about 120 ms before the spike. When the load dropped, the window at 28 VUs still had a p95 of 1.8 s, and the next window, at 5 VUs, was already back at 122 ms. Spike run 1 behaved the same (147 ms in the window after the drop), although its hold p95 was 3.9 to 5.2 s because the soak was adding 15 VUs.
+
+**5. What do `http_req_failed`, `http_req_duration` and `vus_max` tell you about the system in each test?**
+
+- **Average load (20 VUs):** `http_req_failed` 0.00%, p95 168 ms, `vus_max` 20. The shop handles normal load without problems.
+- **Stress (100 VUs):** `http_req_failed` 0.00% in both runs, but p95 of 4.06 s and 3.72 s with maximums above 9 s, and `vus_max` of 100 confirms the load really reached 100. The shop slows down under heavy load but does not return errors.
+- **Spike (80 VUs):** `http_req_failed` 0.00%, whole-run p95 of 3.34 s (spike run 2) and a maximum of 7.5 s. `vus_max` of 80 confirms the spike was reached. It recovers within about 10 to 20 seconds.
+- **Soak (15 VUs):** `http_req_failed` 0.00%, p95 135 ms, maximum 472 ms, `vus_max` 15. Nothing gets worse over time.
+
+Taken together, 0% failures at every level means the system queues requests instead of rejecting them, and `http_req_duration` shows the cost of that queueing. Throughput levels off at about 20 req/s.
