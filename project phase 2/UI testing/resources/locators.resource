@@ -1,8 +1,7 @@
 *** Settings ***
 Documentation     Every locator the UI tests use, kept in one place.
-...               They assume the classic WordPress admin screens and the classic (shortcode)
-...               cart and checkout pages. Check each one in the browser's DevTools Console
-...               while running the system test case by hand, and fix it here only.
+...               WordPress uses the classic admin editor; the storefront uses WooCommerce Blocks.
+...               Cart and checkout locators were checked against the rendered shop DOM.
 
 *** Variables ***
 ${SHOP}                    http://157.85.102.236/shop
@@ -18,9 +17,10 @@ ${ADMIN_NOTICE}            css:#message.updated, div.notice-success
 ${PRODUCT_TITLE}           id:title
 ${PRODUCT_REGULAR_PRICE}   id:_regular_price
 ${PRODUCT_SALE_PRICE}      id:_sale_price
-${INVENTORY_TAB}           css:li.inventory_options > a
+${INVENTORY_TAB}           css:a[href="#inventory_product_data"]
 ${MANAGE_STOCK}            id:_manage_stock
 ${STOCK_QUANTITY}          id:_stock
+${BACKORDERS_GROUP}        _backorders
 ${PUBLISH}                 id:publish
 ${MOVE_TO_TRASH}           css:#delete-action a.submitdelete
 
@@ -40,37 +40,41 @@ ${ORDER_COUPONS}           css:.wc-used-coupons
 
 # --- storefront ---
 ${LOADING_LAYER}           css:.blockUI.blockOverlay
-${PRODUCT_NAME_H1}         css:h1.product_title
-${PRODUCT_PRICE}           css:.summary .price
-${PRODUCT_IN_STOCK}        css:.summary .stock.in-stock
+${PRODUCT_NAME_H1}         xpath://h1
+${PRODUCT_PRICE}           xpath:(//div[contains(concat(' ',normalize-space(@class),' '),' wp-block-woocommerce-product-price ')][not(ancestor::li)] | //div[contains(concat(' ',normalize-space(@class),' '),' summary ')]//*[contains(concat(' ',normalize-space(@class),' '),' price ')])[1]
+${PRODUCT_IN_STOCK}        css:p.stock.in-stock
 ${QUANTITY_INPUT}          css:form.cart input.qty
 ${ADD_TO_CART}             css:form.cart button[name="add-to-cart"]
 ${NO_PRODUCTS_FOUND}       css:.woocommerce-info, .woocommerce-no-products-found
 ${PRODUCT_CARDS}           css:ul.products li.product
 
 # --- cart ---
-${CART_FORM}               css:form.woocommerce-cart-form
-${CART_QUANTITY}           css:form.woocommerce-cart-form input.qty
+${CART_FORM}               css:.wc-block-cart-items, form.woocommerce-cart-form
+${CART_QUANTITY}           css:.wc-block-cart-items .wc-block-components-quantity-selector__input, form.woocommerce-cart-form input.qty
 ${UPDATE_CART}             css:button[name="update_cart"]
-${REMOVE_ITEM}             css:form.woocommerce-cart-form a.remove
-${CART_EMPTY}              css:.cart-empty, .wc-empty-cart-message
-${COUPON_INPUT}            id:coupon_code
-${APPLY_COUPON}            css:button[name="apply_coupon"]
-${REMOVE_COUPON}           css:a.woocommerce-remove-coupon
-${COUPON_ERROR}            css:.woocommerce-error, .coupon-error-notice
-${CART_SUBTOTAL}           css:.cart_totals .cart-subtotal .amount
-${CART_DISCOUNT}           css:.cart_totals .cart-discount .amount
-${CART_TOTAL}              css:.cart_totals .order-total .amount
+${REMOVE_ITEM}             css:.wc-block-cart-item__remove-link, form.woocommerce-cart-form a.remove
+${CART_EMPTY}              css:.wc-block-cart__empty-cart__title, .cart-empty, .wc-empty-cart-message
+${COUPON_EXPAND}           css:.wc-block-components-totals-coupon [role="button"][aria-expanded="false"]
+${COUPON_INPUT}            css:#wc-block-components-totals-coupon__input-coupon, #coupon_code
+${APPLY_COUPON}            css:button.wc-block-components-totals-coupon__button, button[name="apply_coupon"]
+${REMOVE_COUPON}           css:.wc-block-components-totals-discount .wc-block-components-chip__remove, a.woocommerce-remove-coupon
+${COUPON_ERROR}            css:#validate-error-coupon, .woocommerce-error, .coupon-error-notice
+${CART_SUBTOTAL}           css:.wc-block-cart-item__total .wc-block-formatted-money-amount, .cart_totals .cart-subtotal .amount
+${CART_DISCOUNT}           css:.wc-block-components-totals-discount > .wc-block-components-totals-item__value, .cart_totals .cart-discount .amount
+${CART_TOTAL}              css:.wc-block-components-totals-footer-item .wc-block-components-totals-item__value, .cart_totals .order-total .amount
+${APPLIED_COUPONS}         css:.wc-block-components-totals-discount__coupon-list, .cart-discount
 
 # --- checkout ---
-${BILLING_FIRST_NAME}      id:billing_first_name
-${BILLING_LAST_NAME}       id:billing_last_name
-${BILLING_ADDRESS}         id:billing_address_1
-${BILLING_CITY}            id:billing_city
-${BILLING_POSTCODE}        id:billing_postcode
-${BILLING_PHONE}           id:billing_phone
-${BILLING_EMAIL}           id:billing_email
-${PAY_CASH_ON_DELIVERY}    id:payment_method_cod
-${PLACE_ORDER}             id:place_order
-${ORDER_NUMBER}            css:.woocommerce-order-overview__order strong
-${ORDER_DETAILS}           css:.woocommerce-order-details
+${BILLING_FIRST_NAME}      id:billing-first_name
+${BILLING_LAST_NAME}       id:billing-last_name
+${BILLING_COUNTRY}         id:billing-country
+${BILLING_ADDRESS}         id:billing-address_1
+${BILLING_CITY}            id:billing-city
+${BILLING_STATE}           id:billing-state
+${BILLING_POSTCODE}        id:billing-postcode
+${BILLING_PHONE}           id:billing-phone
+${BILLING_EMAIL}           id:email
+${PAY_CASH_ON_DELIVERY}    id:radio-control-wc-payment-method-options-cod
+${PLACE_ORDER}             css:button.wc-block-components-checkout-place-order-button, #place_order
+${ORDER_RECEIVED_HEADING}  xpath://h1[normalize-space()="Order received"]
+${ORDER_DETAILS}           css:table.wc-block-order-confirmation-totals__table, .woocommerce-order-details

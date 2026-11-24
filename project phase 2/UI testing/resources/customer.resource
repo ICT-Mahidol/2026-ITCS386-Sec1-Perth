@@ -22,13 +22,38 @@ Customer Opens Product
     [Documentation]    Search for the exact product name; with one match the shop opens the product page.
     [Arguments]    ${name}
     Customer Searches For    ${name}
-    Wait Until Element Is Visible    ${PRODUCT_NAME_H1}
-    Element Text Should Be    ${PRODUCT_NAME_H1}    ${name}
+    Product Name Should Be    ${name}
+
+Customer Finds Product In Shop
+    [Documentation]    Open the shop listing (newest first, so our new product is on the first page)
+    ...    and check that our product is listed with this price.
+    [Arguments]    ${name}    ${price_text}
+    Switch Browser    customer
+    Go To    ${SHOP}/?post_type=product&orderby=date
+    ${card}=    Category Card    ${name}
+    Wait Until Element Is Visible    ${card}
+    Element Should Contain    ${card}    ${price_text}
+
+Customer Opens Product From Shop
+    [Documentation]    Click our product in the shop listing and wait for its product page.
+    [Arguments]    ${name}
+    ${card}=    Category Card    ${name}
+    # Clicking the product title works whether the link is inside or around the title.
+    Click Element    ${card}//h2
+    Product Name Should Be    ${name}
+
+Product Name Should Be
+    [Documentation]    Check the exact product heading without depending on theme-specific CSS classes.
+    [Arguments]    ${name}
+    ${heading}=    Catenate    SEPARATOR=    ${PRODUCT_NAME_H1}    [normalize-space()="${name}"]
+    Wait Until Element Is Visible    ${heading}
+    Element Text Should Be    ${heading}    ${name}
 
 Product Page Should Show
     [Arguments]    ${price_text}
+    Wait Until Element Is Visible    ${PRODUCT_PRICE}
     Element Should Contain    ${PRODUCT_PRICE}    ${price_text}
-    Element Should Be Visible    ${PRODUCT_IN_STOCK}
+    Wait Until Element Is Visible    ${PRODUCT_IN_STOCK}
 
 Search Should Find Nothing
     Wait Until Element Is Visible    ${NO_PRODUCTS_FOUND}
@@ -57,9 +82,10 @@ Cart Should Have
     [Arguments]    ${name}    ${quantity}    ${subtotal_text}
     Customer Opens Cart
     Wait Until Element Is Visible    ${CART_FORM}
-    Element Should Contain    ${CART_FORM}    ${name}
+    Wait Until Element Contains    ${CART_FORM}    ${name}
+    Wait Until Element Is Visible    ${CART_QUANTITY}
     Textfield Value Should Be    ${CART_QUANTITY}    ${quantity}
-    Element Should Contain    ${CART_SUBTOTAL}    ${subtotal_text}
+    Wait Until Element Contains    ${CART_SUBTOTAL}    ${subtotal_text}
 
 Customer Changes Cart Quantity
     [Arguments]    ${quantity}
@@ -79,9 +105,15 @@ Customer Removes Item
 Customer Applies Coupon
     [Arguments]    ${code}
     Switch Browser    customer
+    ${collapsed}=    Get Element Count    ${COUPON_EXPAND}
+    IF    ${collapsed}    Click Element    ${COUPON_EXPAND}
     Wait Until Element Is Visible    ${COUPON_INPUT}
-    Clear Element Text    ${COUPON_INPUT}
-    IF    $code    Input Text    ${COUPON_INPUT}    ${code}
+    # This is a React-controlled field: WebElement.clear() can leave the old value in React state.
+    Press Keys    ${COUPON_INPUT}    CTRL+a    BACKSPACE
+    Textfield Value Should Be    ${COUPON_INPUT}    ${EMPTY}
+    IF    $code    Input Text    ${COUPON_INPUT}    ${code}    clear=${FALSE}
+    Textfield Value Should Be    ${COUPON_INPUT}    ${code}
+    Wait Until Element Is Enabled    ${APPLY_COUPON}
     Click Button    ${APPLY_COUPON}
     Wait For Shop
 
@@ -97,8 +129,13 @@ Cart Should Have No Discount
 Cart Discount And Total Should Be
     [Arguments]    ${discount_text}    ${total_text}
     Wait Until Element Is Visible    ${CART_DISCOUNT}
-    Element Should Contain    ${CART_DISCOUNT}    ${discount_text}
-    Element Should Contain    ${CART_TOTAL}    ${total_text}
+    Wait Until Element Contains    ${CART_DISCOUNT}    ${discount_text}
+    Wait Until Element Contains    ${CART_TOTAL}    ${total_text}
+
+Cart Should Keep Coupon
+    [Arguments]    ${code}
+    ${lower}=    Convert To Lower Case    ${code}
+    Wait Until Element Contains    ${APPLIED_COUPONS}    ${lower}
 
 Customer Removes Coupon
     Switch Browser    customer
@@ -117,28 +154,36 @@ Customer Places Order
     Customer Opens Checkout
     Input Text    ${BILLING_FIRST_NAME}    ${CUSTOMER_FIRST_NAME}
     Input Text    ${BILLING_LAST_NAME}    ${CUSTOMER_LAST_NAME}
-    Set Select By Script    billing_country    TH
+    Select From List By Value    ${BILLING_COUNTRY}    TH
     Wait For Shop
     Input Text    ${BILLING_ADDRESS}    ${CUSTOMER_ADDRESS}
     Input Text    ${BILLING_CITY}    ${CUSTOMER_CITY}
-    Set Select By Script    billing_state    ${CUSTOMER_STATE}
+    Select From List By Value    ${BILLING_STATE}    ${CUSTOMER_STATE}
     Input Text    ${BILLING_POSTCODE}    ${CUSTOMER_POSTCODE}
     Input Text    ${BILLING_PHONE}    ${CUSTOMER_PHONE}
     Input Text    ${BILLING_EMAIL}    ${email}
     Wait For Shop
-    ${has_cod_choice}=    Run Keyword And Return Status    Element Should Be Visible    ${PAY_CASH_ON_DELIVERY}
-    IF    ${has_cod_choice}    Click Element    ${PAY_CASH_ON_DELIVERY}
+    Wait Until Element Is Visible    ${PAY_CASH_ON_DELIVERY}
+    Click Element    ${PAY_CASH_ON_DELIVERY}
     Scroll Element Into View    ${PLACE_ORDER}
     Wait For Shop
+    Wait Until Element Is Enabled    ${PLACE_ORDER}
     Click Button    ${PLACE_ORDER}
-    Wait Until Element Is Visible    ${ORDER_NUMBER}    timeout=40s
-    ${number}=    Get Text    ${ORDER_NUMBER}
+    Wait Until Location Contains    /checkout/order-received/    timeout=40s
+    Wait Until Element Is Visible    ${ORDER_RECEIVED_HEADING}
+    Wait Until Element Is Visible    ${ORDER_DETAILS}
+    ${url}=    Get Location
+    ${numbers}=    Get Regexp Matches    ${url}    /order-received/(\\d+)/    1
+    Length Should Be    ${numbers}    1
+    ${number}=    Set Variable    ${numbers}[0]
+    # Check the returned order id is also displayed, independently of theme-specific summary classes.
+    Wait Until Element Is Visible    xpath://main//*[normalize-space()="${number}"]
     RETURN    ${number}
 
 Order Received Page Should Show
     [Arguments]    @{texts}
     FOR    ${text}    IN    @{texts}
-        Element Should Contain    ${ORDER_DETAILS}    ${text}
+        Wait Until Element Contains    ${ORDER_DETAILS}    ${text}
     END
 
 Category Card
