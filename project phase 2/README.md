@@ -291,6 +291,25 @@ p95 is the 95th percentile of `http_req_duration` (HTTP request time, not full p
 - **Stress levels:** each level is held 3 minutes so p95 and errors can be read per level, to see at which level problems start.
 - **Back to normal after the spike:** the first time, after dropping back to 5 VUs, that p95 < 1 s and errors < 1 % hold for two consecutive 30-second windows.
 
+### How to run
+
+1. Open a terminal in the `Performance testing` folder:
+```
+2026-ITCS386-Sec1-Perth\project phase 2\Performance testing>
+```
+ 
+2. Run a test with this command. It runs the script and saves an HTML report with the time-series graphs to the `results` folder:
+```
+k6 run --out web-dashboard=export=results/LOADNAME-YEAR-MONTH-DAY_HOUR.MIN.html LOADNAME.js
+```
+ 
+Replace `LOADNAME` with `average-load`, `stress`, `soak` or `spike`, and put in the date and time. For example:
+ 
+```
+k6 run --out web-dashboard=export=results/stress-2026-11-25_03.59.html stress.js
+```
+
+
 ### Answers to the questions
 
 **1. How many virtual users can the system serve before the response time goes above 1 second?**
