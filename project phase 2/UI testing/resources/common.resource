@@ -23,10 +23,17 @@ Start Test
 
 End Test
     [Documentation]    Move this test's own products and coupons to the trash, then close both browsers.
+    Run Keyword And Ignore Error    Run Keyword If Test Failed    Log Page Structure
     FOR    ${post_id}    IN    @{CLEANUP_IDS}
         Run Keyword And Ignore Error    Staff Trashes Post    ${post_id}
     END
     Close All Browsers
+
+Log Page Structure
+    [Documentation]    Record DOM structure for debugging without reading form values or URL query parameters.
+    ${structure}=    Execute Javascript
+    ...    return JSON.stringify({page:location.protocol+'//'+location.host+location.pathname,path:location.pathname,headings:[...document.querySelectorAll('h1,h2')].map(e=>({tag:e.tagName,id:e.id,classes:e.className,text:e.innerText})),controls:[...document.querySelectorAll('input:not([type="password"]):not([type="hidden"]),button,select,form')].slice(0,100).map(e=>({tag:e.tagName,id:e.id,classes:e.className,name:e.getAttribute('name'),type:e.getAttribute('type'),role:e.getAttribute('role')})),prices:[...document.querySelectorAll('[class*="price"],[class*="total"],[class*="stock"]')].slice(0,80).map(e=>({tag:e.tagName,id:e.id,classes:e.className}))});
+    Log    Page structure diagnostics: ${structure}    WARN
 
 Make Run Id
     [Documentation]    Date-time plus a short random suffix, so every run creates new data.

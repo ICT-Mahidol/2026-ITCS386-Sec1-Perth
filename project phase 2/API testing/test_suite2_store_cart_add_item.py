@@ -56,7 +56,9 @@ def test_refused_request_leaves_cart_empty(request, store, cart, kind, quantity)
     product_id = product_id_for(request, store, kind)
     res = cart.add(product_id, quantity)
     assert res.status_code == 400, res.text
-    assert isinstance(res.json().get("code"), str)
+    error = res.json()
+    assert isinstance(error["code"], str) and error["code"]
+    assert error["data"]["status"] == 400
     assert cart.items_count() == 0
 
 

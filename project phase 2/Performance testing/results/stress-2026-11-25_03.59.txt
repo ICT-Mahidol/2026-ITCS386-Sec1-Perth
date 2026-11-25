@@ -1,0 +1,41 @@
+     ✓ cart: new Cart-Token received
+
+     █ browse
+
+       ✓ browse: 200 with a list
+
+     █ category
+
+       ✓ category: 200 with a list
+
+     █ search
+
+       ✓ search: 200 with a list
+
+     █ product
+
+       ✓ product: 200, the right product
+
+     █ cart
+
+       ✓ add: item is in the cart
+       ✓ remove: item is gone
+
+   ✓ checks.........................: 100.00% ✓ 23284     ✗ 0    
+     data_received..................: 230 MB  147 kB/s
+     data_sent......................: 5.5 MB  3.5 kB/s
+     group_duration.................: avg=1.84s   min=54.92ms med=1.48s    max=13.29s  p(90)=4.31s   p(95)=5.54s  
+     http_req_blocked...............: avg=32.67µs min=0s      med=0s       max=13.87ms p(90)=0s      p(95)=0s     
+     http_req_connecting............: avg=32.55µs min=0s      med=0s       max=13.87ms p(90)=0s      p(95)=0s     
+   ✗ http_req_duration..............: avg=1.28s   min=54.92ms med=875.41ms max=9.36s   p(90)=3.09s   p(95)=3.72s  
+       { expected_response:true }...: avg=1.28s   min=54.92ms med=875.41ms max=9.36s   p(90)=3.09s   p(95)=3.72s  
+   ✓ http_req_failed................: 0.00%   ✓ 0         ✗ 23288
+     http_req_receiving.............: avg=20.74ms min=0s      med=718.05µs max=1.28s   p(90)=64.18ms p(95)=88.77ms
+     http_req_sending...............: avg=706ns   min=0s      med=0s       max=1.5ms   p(90)=0s      p(95)=0s     
+     http_req_tls_handshaking.......: avg=0s      min=0s      med=0s       max=0s      p(90)=0s      p(95)=0s     
+     http_req_waiting...............: avg=1.26s   min=54.92ms med=870.12ms max=9.28s   p(90)=3.05s   p(95)=3.63s  
+     http_reqs......................: 23288   14.867649/s
+     iteration_duration.............: avg=20.22s  min=9.05s   med=18.16s   max=39.02s  p(90)=30.82s  p(95)=32.47s 
+     iterations.....................: 3864    2.466875/s
+     vus............................: 2       min=0       max=100
+     vus_max........................: 100     min=100     max=100

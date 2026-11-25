@@ -51,14 +51,17 @@ UI-01 Coupon Purchase
     # Step 8: the real coupon gives 10 % x 400 = 40 THB off, 400 - 40 = 360 THB
     Customer Applies Coupon    ${coupon}
     Cart Discount And Total Should Be    40.00    360.00
+    Cart Should Keep Coupon    ${coupon}
     Step Screenshot    ui01-step08-discount-360
 
     # Step 9 (outside normal flow): go to checkout, press Back, the cart and coupon are kept
     Customer Opens Checkout
     Go Back
-    Wait Until Element Is Visible    ${CART_PRODUCT_NAME}
+    Wait Until Element Is Visible    ${CART_FORM}
+    Wait Until Element Is Visible    ${CART_QUANTITY}
     Textfield Value Should Be    ${CART_QUANTITY}    2
     Cart Discount And Total Should Be    40.00    360.00
+    Cart Should Keep Coupon    ${coupon}
     Step Screenshot    ui01-step09-after-back
 
     # Step 10: place the order (fake address, Cash on delivery)
