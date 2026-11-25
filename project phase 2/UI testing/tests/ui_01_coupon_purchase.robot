@@ -58,7 +58,8 @@ UI-01 Coupon Purchase
     # Step 9 (outside normal flow): go to checkout, press Back, the cart and coupon are kept
     Customer Opens Checkout
     Go Back
-    Wait Until Element Is Visible    ${CART_PRODUCT_NAME}
+    Wait Until Element Is Visible    ${CART_FORM}
+    Wait Until Element Is Visible    ${CART_QUANTITY}
     Textfield Value Should Be    ${CART_QUANTITY}    2
     Cart Discount And Total Should Be    40.00    360.00
     Cart Should Keep Coupon    ${coupon}

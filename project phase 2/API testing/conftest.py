@@ -74,11 +74,16 @@ def run_id():
 
 @pytest.fixture
 def created_products(admin):
-    """Ids of products a test created; all of them are deleted after the test."""
+    """Track this test's products and check that cleanup succeeds."""
     ids = []
     yield ids
-    for product_id in ids:
-        admin.delete(f"/products/{product_id}", params={"force": "true"})
+    failures = []
+    for product_id in dict.fromkeys(ids):
+        res = admin.delete(f"/products/{product_id}", params={"force": "true"})
+        if res.status_code not in (200, 204):
+            failures.append(f"product {product_id}: HTTP {res.status_code}")
+    if failures:
+        pytest.fail("Could not delete test products: " + ", ".join(failures), pytrace=False)
 
 
 @pytest.fixture

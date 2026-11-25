@@ -1,0 +1,41 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.11.5, pytest-7.4.0, pluggy-1.0.0 -- D:\anaconda\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Sarach\DOYOURJOB\University\Year4\ITCS386_SW Verification and Validation\Project\Project 1\2026-ITCS386-Sec1-Perth\project phase 2\API testing
+configfile: pytest.ini
+testpaths: .
+plugins: anyio-4.15.1, platformdirs-4.12.1
+collecting ... collected 30 items
+
+test_suite1_store_products.py::test_invalid_page_size_is_refused[T1-none-0-default] PASSED [  3%]
+test_suite1_store_products.py::test_invalid_page_size_is_refused[T3-none-101-default] PASSED [  6%]
+test_suite1_store_products.py::test_invalid_page_size_is_refused[T4-ours-0-id_desc] PASSED [ 10%]
+test_suite1_store_products.py::test_invalid_page_size_is_refused[T6-ours-101-id_desc] PASSED [ 13%]
+test_suite1_store_products.py::test_invalid_page_size_is_refused[T7-nothing-0-default] PASSED [ 16%]
+test_suite1_store_products.py::test_invalid_page_size_is_refused[T9-nothing-101-id_desc] PASSED [ 20%]
+test_suite1_store_products.py::test_t2_sorts_own_products_by_id PASSED   [ 23%]
+test_suite1_store_products.py::test_t5_search_finds_our_product PASSED   [ 26%]
+test_suite1_store_products.py::test_t8_search_without_match_returns_empty_list PASSED [ 30%]
+test_suite1_store_products.py::test_t10_price_sorting_orders_our_products PASSED [ 33%]
+test_suite1_store_products.py::test_page_size_boundaries_are_accepted[T11-per_page-1] PASSED [ 36%]
+test_suite1_store_products.py::test_page_size_boundaries_are_accepted[T12-per_page-100] PASSED [ 40%]
+test_suite2_store_cart_add_item.py::test_t1_base_choice_is_added PASSED  [ 43%]
+test_suite2_store_cart_add_item.py::test_refused_request_leaves_cart_empty[T2-product-does-not-exist] PASSED [ 46%]
+test_suite2_store_cart_add_item.py::test_refused_request_leaves_cart_empty[T3-variable-no-variation] PASSED [ 50%]
+test_suite2_store_cart_add_item.py::test_refused_request_leaves_cart_empty[T4-out-of-stock] PASSED [ 53%]
+test_suite2_store_cart_add_item.py::test_refused_request_leaves_cart_empty[T5-quantity-negative] PASSED [ 56%]
+test_suite2_store_cart_add_item.py::test_refused_request_leaves_cart_empty[T6-quantity-zero] PASSED [ 60%]
+test_suite2_store_cart_add_item.py::test_refused_request_leaves_cart_empty[T7-quantity-above-stock] PASSED [ 63%]
+test_suite2_store_cart_add_item.py::test_t8_no_cart_token_is_refused PASSED [ 66%]
+test_suite2_store_cart_add_item.py::test_t9_quantity_equal_to_stock_is_added PASSED [ 70%]
+test_suite3_admin_create_product.py::test_t1_base_choice_creates_product PASSED [ 73%]
+test_suite3_admin_create_product.py::test_bad_login_is_refused[T2-no-login] PASSED [ 76%]
+test_suite3_admin_create_product.py::test_bad_login_is_refused[T3-wrong-password] PASSED [ 80%]
+test_suite3_admin_create_product.py::test_t9_invalid_product_type_is_refused PASSED [ 83%]
+test_suite3_admin_create_product.py::test_accepted_edge_values[T4-price-negative] PASSED [ 86%]
+test_suite3_admin_create_product.py::test_accepted_edge_values[T5-price-zero] PASSED [ 90%]
+test_suite3_admin_create_product.py::test_accepted_edge_values[T6-price-not-a-number] PASSED [ 93%]
+test_suite3_admin_create_product.py::test_accepted_edge_values[T7-stock-negative] PASSED [ 96%]
+test_suite3_admin_create_product.py::test_accepted_edge_values[T8-stock-zero] PASSED [100%]
+
+============================= 30 passed in 13.68s =============================

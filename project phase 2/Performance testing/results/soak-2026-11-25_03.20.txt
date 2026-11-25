@@ -1,0 +1,41 @@
+     ✓ cart: new Cart-Token received
+
+     █ browse
+
+       ✓ browse: 200 with a list
+
+     █ category
+
+       ✓ category: 200 with a list
+
+     █ search
+
+       ✓ search: 200 with a list
+
+     █ product
+
+       ✓ product: 200, the right product
+
+     █ cart
+
+       ✓ add: item is in the cart
+       ✓ remove: item is gone
+
+   ✓ checks.........................: 100.00% ✓ 25731    ✗ 0    
+     data_received..................: 255 MB  66 kB/s
+     data_sent......................: 6.1 MB  1.6 kB/s
+     group_duration.................: avg=414.84ms min=56.16ms med=106.46ms max=2.41s    p(90)=1.67s    p(95)=1.92s   
+     http_req_blocked...............: avg=9.18µs   min=0s      med=0s       max=15.49ms  p(90)=0s       p(95)=0s      
+     http_req_connecting............: avg=9.14µs   min=0s      med=0s       max=15.49ms  p(90)=0s       p(95)=0s      
+   ✓ http_req_duration..............: avg=95.02ms  min=56.16ms med=88.49ms  max=471.78ms p(90)=123.28ms p(95)=135.14ms
+       { expected_response:true }...: avg=95.02ms  min=56.16ms med=88.49ms  max=471.78ms p(90)=123.28ms p(95)=135.14ms
+   ✓ http_req_failed................: 0.00%   ✓ 0        ✗ 25735
+     http_req_receiving.............: avg=2.31ms   min=0s      med=735.8µs  max=139.04ms p(90)=6.41ms   p(95)=6.86ms  
+     http_req_sending...............: avg=468ns    min=0s      med=0s       max=1.12ms   p(90)=0s       p(95)=0s      
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s       max=0s       p(90)=0s       p(95)=0s      
+     http_req_waiting...............: avg=92.7ms   min=56.16ms med=87.61ms  max=465.6ms  p(90)=117.89ms p(95)=129.1ms 
+     http_reqs......................: 25735   6.679327/s
+     iteration_duration.............: avg=13.04s   min=9.16s   med=13.05s   max=17.12s   p(90)=14.74s   p(95)=15.18s  
+     iterations.....................: 4286    1.112399/s
+     vus............................: 1       min=0      max=15 
+     vus_max........................: 15      min=15     max=15 

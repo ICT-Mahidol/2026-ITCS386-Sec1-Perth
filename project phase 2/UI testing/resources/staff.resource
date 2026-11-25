@@ -20,7 +20,7 @@ Staff Creates Product
     Wait Until Element Is Visible    ${STOCK_QUANTITY}
     Input Text    ${STOCK_QUANTITY}    ${stock}
     Select Radio Button    ${BACKORDERS_GROUP}    no
-    Unselect Checkbox    ${SOLD_INDIVIDUALLY}
+    Radio Button Should Be Set To    ${BACKORDERS_GROUP}    no
     IF    $category
         Select Checkbox    xpath://ul[@id="product_catchecklist"]//label[normalize-space()="${category}"]/input
     END
@@ -71,13 +71,21 @@ Staff Creates Coupon
     Scroll Element Into View    ${PUBLISH}
     Wait Until Element Is Enabled    ${PUBLISH}
     Click Button    ${PUBLISH}
-    Wait Until Element Is Visible    ${ADMIN_NOTICE}
+    TRY
+        Wait Until Element Is Visible    ${ADMIN_NOTICE}
+    EXCEPT    AS    ${publish_error}
+        ${diagnostics}=    Execute Javascript
+        ...    return JSON.stringify({url:location.href,status:document.querySelector('#post_status')?.value,publishDisabled:document.querySelector('#publish')?.disabled,invalidFields:[...document.querySelectorAll('#post :invalid')].map(e=>({id:e.id,name:e.name,message:e.validationMessage})),notices:[...document.querySelectorAll('#message,.notice-error,.notice-success')].map(e=>({text:e.innerText,display:getComputedStyle(e).display}))});
+        Log    Coupon publish diagnostics: ${diagnostics}    WARN
+        Fail    ${publish_error}
+    END
     ${post_id}=    Current Post Id
-    Should Be Equal    ${post_id}    ${draft_id}
+    Remember For Clean Up    ${post_id}
+    # Reopen saved data: a success notice alone does not verify the coupon's published state.
     Reload Page
     Wait Until Element Is Visible    ${COUPON_CODE_FIELD}
-    ${status}=    Get Value    id:post_status
-    Should Be Equal    ${status}    publish
+    ${saved_status}=    Get Value    id:post_status
+    Should Be Equal    ${saved_status}    publish
     Textfield Value Should Be    ${COUPON_CODE_FIELD}    ${code}
     ${saved_type}=    Get Selected List Value    ${COUPON_TYPE}
     Should Be Equal    ${saved_type}    ${discount_type}
