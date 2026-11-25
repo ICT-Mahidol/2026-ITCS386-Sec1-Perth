@@ -20,12 +20,12 @@ Staff Creates Product
     Wait Until Element Is Visible    ${STOCK_QUANTITY}
     Input Text    ${STOCK_QUANTITY}    ${stock}
     Select Radio Button    ${BACKORDERS_GROUP}    no
-    Radio Button Should Be Set To    ${BACKORDERS_GROUP}    no
+    Unselect Checkbox    ${SOLD_INDIVIDUALLY}
     IF    $category
         Select Checkbox    xpath://ul[@id="product_catchecklist"]//label[normalize-space()="${category}"]/input
     END
     Press Keys    ${STOCK_QUANTITY}    TAB
-    Scroll Element Into View    ${PUBLISH}
+    Scroll To Center    \#publish
     Wait Until Element Is Enabled    ${PUBLISH}
     Click Button    ${PUBLISH}
     Wait Until Element Is Visible    ${ADMIN_NOTICE}
@@ -68,30 +68,29 @@ Staff Creates Coupon
     Select From List By Value    ${COUPON_TYPE}    ${discount_type}
     Input Text    ${COUPON_AMOUNT}    ${amount}
     Press Keys    ${COUPON_AMOUNT}    TAB
-    Scroll Element Into View    ${PUBLISH}
+    Scroll To Center    \#publish
     Wait Until Element Is Enabled    ${PUBLISH}
     Click Button    ${PUBLISH}
-    TRY
-        Wait Until Element Is Visible    ${ADMIN_NOTICE}
-    EXCEPT    AS    ${publish_error}
-        ${diagnostics}=    Execute Javascript
-        ...    return JSON.stringify({url:location.href,status:document.querySelector('#post_status')?.value,publishDisabled:document.querySelector('#publish')?.disabled,invalidFields:[...document.querySelectorAll('#post :invalid')].map(e=>({id:e.id,name:e.name,message:e.validationMessage})),notices:[...document.querySelectorAll('#message,.notice-error,.notice-success')].map(e=>({text:e.innerText,display:getComputedStyle(e).display}))});
-        Log    Coupon publish diagnostics: ${diagnostics}    WARN
-        Fail    ${publish_error}
-    END
+    Wait Until Element Is Visible    ${ADMIN_NOTICE}
     ${post_id}=    Current Post Id
-    Remember For Clean Up    ${post_id}
-    # Reopen saved data: a success notice alone does not verify the coupon's published state.
+    Should Be Equal    ${post_id}    ${draft_id}
     Reload Page
     Wait Until Element Is Visible    ${COUPON_CODE_FIELD}
-    ${saved_status}=    Get Value    id:post_status
-    Should Be Equal    ${saved_status}    publish
+    ${status}=    Get Value    id:post_status
+    Should Be Equal    ${status}    publish
     Textfield Value Should Be    ${COUPON_CODE_FIELD}    ${code}
     ${saved_type}=    Get Selected List Value    ${COUPON_TYPE}
     Should Be Equal    ${saved_type}    ${discount_type}
     ${saved_amount}=    Get Value    ${COUPON_AMOUNT}
     Should Be Equal As Numbers    ${saved_amount}    ${amount}
     RETURN    ${post_id}
+
+Scroll To Center
+    [Documentation]    Scroll a button to the middle of the window, so the fixed wp-admin bar at the top
+    ...    cannot cover it on smaller screens or with Windows display scaling.
+    [Arguments]    ${css}
+    Execute Javascript    document.querySelector(arguments[0]).scrollIntoView({block: 'center'});    ARGUMENTS    ${css}
+    Mouse Over    css:${css}
 
 Current Post Id
     ${url}=    Get Location
@@ -117,6 +116,7 @@ Staff Sets Order Status
     Switch Browser    staff
     Set Select By Script    order_status    ${status}
     ${url}=    Get Location
+    Scroll To Center    button[name="save"]
     Wait Until Element Is Enabled    ${ORDER_SAVE}
     Click Button    ${ORDER_SAVE}
     Wait Until Element Contains    ${ADMIN_NOTICE}    Order updated.

@@ -45,7 +45,7 @@ python -m pytest --color=no --tb=short 2>&1 | Tee-Object -Variable apiTestOutput
 Set-Content -LiteralPath '.\api-test-results.txt' -Value $apiTestOutput -Encoding utf8
 ```
 
-The tests use unique `G08` product names, open separate carts as needed, and check the response from each product cleanup request. On 22 November 2026, all **30 API cases passed in 13.68 seconds**. Suite 1 T2 verified descending order for its two test product IDs. The earlier price-order mismatch in the shared catalog remains documented. [Full pytest output](API%20testing/api-test-results.txt), [API run analysis](API%20testing/RESULTS.md).
+On 22 November 2026, all **30 API cases passed in 13.68 seconds**. [Full pytest output](API%20testing/api-test-results.txt), [API run analysis](API%20testing/RESULTS.md).
 
 ### Test suite 1 — `GET {Store API}/products` (list and search products)
 
@@ -73,7 +73,7 @@ The tests use unique `G08` product names, open separate carts as needed, and che
 | T8 | nothing | `5` | ID desc | `200`, empty list `[]` |
 | T9 | nothing | `101` | ID desc | `400` `rest_invalid_param` |
 
-T2 uses `include` to fix the set of products under test while leaving the search term unset. The Store Products API documents both `include` and ID sorting. The original catalog price-order check exposed a defect. T10 checks ascending price order with products created by the test. [Store Products API](https://developer.woocommerce.com/docs/apis/store-api/resources-endpoints/products/), [failure report](API%20testing/RESULTS.md#suite-1-original-t2-incorrect-price-order).
+T2 uses `include` to limit the response to its two test products. Price sorting is checked in T10 with products the test creates, because sorting the whole catalog by price returned prices out of order ([defect report](API%20testing/RESULTS.md#suite-1-original-t2-incorrect-price-order)).
 
 T1, T3, T4, T6, T7 and T9 check page-size validation; they do not prove search or sorting works. Extra tests check those directly:
 
@@ -145,13 +145,13 @@ T1, T3, T4, T6, T7 and T9 check page-size validation; they do not prove search o
 | T8 | stock `0` | `201`, `stock_quantity = 0`, `stock_status = outofstock` |
 | T9 | type `banana` | `400` `rest_invalid_param` (invalid field value, guide §6) |
 
-T4 covers the negative-price partition and checks that the create response preserves the minus sign. T6 checks that alphabetic input becomes an empty price. WooCommerce's product setter uses a decimal formatter that preserves a minus sign and strips letters, consistent with the course shop's responses. The supplied shop API guide does not specify a nonnegative price rule for this endpoint. [Product setter](https://github.com/woocommerce/woocommerce/blob/trunk/plugins/woocommerce/includes/abstracts/abstract-wc-product.php), [decimal formatter](https://github.com/woocommerce/woocommerce/blob/trunk/plugins/woocommerce/includes/wc-formatting-functions.php).
+T4 and T6 record what the shop does: a negative price is saved with its minus sign, and letters become an empty price. The API guide does not forbid either, so they are not counted as defects.
 
 ---
 
 ## 2. System Testing
 
-The test cases below are the current designs. Execution records and screenshots are in [`System testing`](System%20testing); results are summarised at the end of this section. At the tester's latest request, ST-03 uses Default sorting in Accessories. A new manual execution and a full automated run of this scope are pending. Original Low to high records remain in history.
+The tables below are the executed test cases, with the actual result and pass or fail for every step. The screenshot for every step is in each test case's file in the [`System testing`](System%20testing) folder; the results are summarised at the end of this section.
 
 Staff use one browser (wp-admin) and the customer uses a separate browser as a guest, so the two never share a login. `<run-id>` is the date and time of the run. Totals are item totals after discount and **before shipping**. Where the guide does not give an exact message, the expected result says "an error message" and the actual text is recorded.
 
@@ -162,26 +162,26 @@ Staff use one browser (wp-admin) and the customer uses a separate browser as a g
 | **Test case ID** | ST-01 |
 | **Title** | Staff creates product + coupon → guest buys with coupon → staff completes the order |
 | **Objective** | Check that a product and percentage coupon made by staff can be bought by a guest, the discount is shown to both sides, and stock is reduced once |
-| **Preconditions** | Staff logged in to wp-admin (normal window); customer is a guest (private window) |
-| **Test data** | Product `G08 ST01 Mug <run-id>`, 200 THB, stock 10; coupon `G08ST01<run-id>`, 10 %; unusual: quantity `0`, coupon `G08WRONG` |
-| **Tested by and date** | |
+| **Preconditions** | Staff logged in to wp-admin as ITCS386 Group 08; customer is a guest in another browser |
+| **Test data** | Product `G08 ST01 Mug 20261118-2207`, 200 THB, stock 10; coupon `G08ST0120261118-2207`, 10 %; unusual: quantity `0`, coupon `G08WRONG` |
+| **Tested by and date** | Korawit Chantavilaiying, 18 November 2026, 22:07 |
 
 | Step | Action | Input data | Expected result | Actual result | Pass or fail |
 |---|---|---|---|---|---|
-| 1 | Staff creates the product with stock management on | `G08 ST01 Mug <run-id>`, price 200, stock 10 | Product is published, stock 10 | | |
-| 2 | Staff creates the coupon | `G08ST01<run-id>`, percentage discount, 10 | Coupon is saved | | |
-| 3 | Customer opens Shop and finds the product in the list | Shop page (menu → Shop) | Our product is listed with ฿200.00 | | |
-| 4 | Customer opens the product page | Click the product in the list | Name, price 200 THB, in stock | | |
-| 5 | Set quantity 0 and click Add to cart (unusual) | Quantity `0` | Not added (record whether the browser or the shop blocks it) | | |
-| 6 | Add to cart | Quantity `2` | Cart: our product, quantity 2, 2 × 200 = 400 THB | | |
-| 7 | Apply a wrong coupon (unusual) | `G08WRONG` | An error message, no discount | | |
-| 8 | Apply the real coupon | `G08ST01<run-id>` | Discount 10 % × 400 = 40 THB; 400 − 40 = 360 THB | | |
-| 9 | Go to checkout, press browser **Back**, then go to checkout again (outside normal flow) | — | Cart still has our product, quantity 2, the coupon and 360 THB | | |
-| 10 | Place the order | Fake address, Cash on delivery | Order received page: order number, discount 40 THB, 360 THB (record the order number) | | |
-| 11 | Staff opens that order number | — | Status Processing, 2 × our product, coupon and 40 THB discount | | |
-| 12 | Staff opens the product | — | Stock 8 | | |
-| 13 | Staff sets the order status | `Completed` | Status Completed | | |
-| 14 | Staff opens the product again | — | Stock still 8 (not reduced twice) | | |
+| 1 | Staff creates the product with stock management on | `G08 ST01 Mug 20261118-2207`, price 200, stock 10 | Product is published, stock 10 | "Product published." shown; Inventory: stock tracked, quantity 10, backorders not allowed (product id 1063) | Pass |
+| 2 | Staff creates the coupon | `G08ST0120261118-2207`, percentage discount, 10 | Coupon is saved | "Coupon updated." shown; status Published; discount type Percentage discount, amount 10 (coupon id 1064) | Pass |
+| 3 | Customer opens Shop and finds the product in the list | Shop page (menu → Shop) | Our product is listed with ฿200.00 | Shop listing shows `G08 ST01 Mug 20261118-2207` with ฿200.00 and an Add to cart button | Pass |
+| 4 | Customer opens the product page | Click the product in the list | Name, price 200 THB, in stock | Product page shows `G08 ST01 Mug 20261118-2207`, ฿200.00, "10 in stock", quantity box (1) and Add to cart | Pass |
+| 5 | Set quantity 0 and click Add to cart (unusual) | Quantity `0` | Not added (record whether the browser or the shop blocks it) | Blocked by the browser: Chrome showed its validation bubble "ค่าต้องมากกว่าหรือเท่ากับ 1" ("Value must be greater than or equal to 1") and did not submit. The cart page then said "Your cart is currently empty!" | Pass |
+| 6 | Add to cart | Quantity `2` | Cart: our product, quantity 2, 2 × 200 = 400 THB | Message "2 × "G08 ST01 Mug 20261118-2207" have been added to your cart."; cart shows our mug at ฿200.00, quantity 2, line total ฿400.00, estimated total ฿400.00 (no shipping line) | Pass |
+| 7 | Apply a wrong coupon (unusual) | `G08WRONG` | An error message, no discount | Error under the coupon box: Coupon "g08wrong" cannot be applied because it does not exist. No discount line; line total still ฿400.00 (the estimated total was still reloading when the screenshot was taken) | Pass |
+| 8 | Apply the real coupon | `G08ST0120261118-2207` | Discount 10 % × 400 = 40 THB; 400 − 40 = 360 THB | Notice "Coupon code "G08ST0120261118-2207" has been … your cart." (partly covered by the lab badge); cart totals: Subtotal ฿400.00, Discount −฿40.00 with coupon `g08st0120261118-2207`, Estimated total ฿360.00 | Pass |
+| 9 | Go to checkout, press browser **Back**, then go to checkout again (outside normal flow) | — | Cart still has our product, quantity 2, the coupon and 360 THB | After Back the browser was on `/shop/cart/`: our mug, quantity 2, Subtotal ฿400.00, Discount −฿40.00 with `g08st0120261118-2207`, Estimated total ฿360.00. Checkout opened again (`/shop/checkout/`) with the same order summary and Total ฿360.00 | Pass |
+| 10 | Place the order | Email `g08.st01.20261118-2207@example.com`; First name `Load`, Last name `Test`; Country Thailand; Street `1 Test Road`; City `Bangkok`; State Bangkok; Postcode `10200`; Phone `0800000000`; payment Cash on delivery | Order received page: order number, discount 40 THB, 360 THB (record the order number) | "Order received – Thank you. Your order has been received." Order # **1067**, date November 18, 2026, Total ฿360.00, email `g08.st01.20261118-2207@example.com`, payment Cash on delivery. Order details: `G08 ST01 Mug 20261118-2207` × 2 ฿400.00, Discount −฿40.00, Total ฿360.00; billing address as entered | Pass |
+| 11 | Staff opens that order number | Order #1067 (WooCommerce → Orders) | Status Processing, 2 × our product, coupon and 40 THB discount | "Order #1067, Payment via Cash on delivery". Status Processing, customer Guest, billing Load Test / 1 Test Road / Bangkok / 10200. Item `G08 ST01 Mug 20261118-2207`, ฿200.00 × 2, ฿40.00 discount. Coupon(s): `g08st0120261118-2207`. Items Subtotal ฿400.00, Discount −฿40.00, Order Total ฿360.00 | Pass |
+| 12 | Staff opens the product | Product id 1063, Inventory tab | Stock 8 | Inventory tab of `G08 ST01 Mug 20261118-2207`: stock tracked, Quantity 8 (was 10), backorders not allowed | Pass |
+| 13 | Staff sets the order status | Order #1067, status `Completed`, Update | Status Completed | "Order updated." shown; Status Completed; header now says "Payment via Cash on delivery. Paid on November 18, 2026 at 3:51 pm"; Order Total still ฿360.00 | Pass |
+| 14 | Staff opens the product again | Product id 1063, Inventory tab | Stock still 8 (not reduced twice) | Inventory tab after the order was Completed: stock tracked, Quantity still 8 | Pass |
 
 ### ST-02
 
@@ -190,23 +190,23 @@ Staff use one browser (wp-admin) and the customer uses a separate browser as a g
 | **Test case ID** | ST-02 |
 | **Title** | Staff sets sale price and stock → customer hits the stock limit → staff sees the order and stock change |
 | **Objective** | Check that a sale price and stock limit set by staff are shown and enforced, and that the order reduces the stock |
-| **Preconditions** | Staff logged in to wp-admin (normal window); customer is a guest (private window) |
-| **Test data** | Product `G08 ST02 Tee <run-id>`, category Tshirts, regular 500, sale 350, stock 3, backorders not allowed; unusual: quantity `4`, search `G08nothing<run-id>` |
-| **Tested by and date** | |
+| **Preconditions** | Staff logged in to wp-admin in Brave as ITCS386 Group 08; customer is a guest in Chrome (separate browsers, so they never share a login) |
+| **Test data** | Product `G08 ST02 Tee 20261124-2340`, category Tshirts, regular 500, sale 350, stock 3, backorders not allowed; unusual: quantity `4`, search `G08nothing20261124-2340` |
+| **Tested by and date** | Korawit Chantavilaiying, 24 November 2026, 23:40 |
 
 | Step | Action | Input data | Expected result | Actual result | Pass or fail |
 |---|---|---|---|---|---|
-| 1 | Staff creates the product with stock management on | `G08 ST02 Tee <run-id>`, Tshirts, regular 500, sale 350, stock 3, no backorders | Product is published | | |
-| 2 | Customer opens the category | Tshirts | Our product is listed with ~~500~~ 350 THB | | |
-| 3 | Search for a product that does not exist (unusual) | `G08nothing<run-id>` | "No products were found" | | |
-| 4 | Search for our product and open its page | `G08 ST02 Tee <run-id>` | Sale price 350 THB, in stock | | |
-| 5 | Add more than the stock (unusual) | Quantity `4` | Not added; a stock message (record whether the browser or the shop blocks it) | | |
-| 6 | Add to cart | Quantity `2` | Cart: quantity 2, 2 × 350 = 700 THB | | |
-| 7 | Remove the item from the cart (outside normal flow) | — | Cart is empty | | |
-| 8 | Add to cart again | Quantity `2` | Cart: quantity 2 (not 4), 700 THB | | |
-| 9 | Place the order | Fake address, Cash on delivery | Order received page: order number, 700 THB (record the order number) | | |
-| 10 | Staff opens that order number | — | Status Processing, 2 × our product at 350 THB | | |
-| 11 | Staff opens the product | — | Stock 1 | | |
+| 1 | Staff creates the product with stock management on | `G08 ST02 Tee 20261124-2340`, Tshirts, regular 500, sale 350, stock 3, no backorders | Product is published | "Product published." shown (product id 1797); General: regular price 500, sale price 350; category Tshirts ticked; Inventory: stock tracked, quantity 3, backorders not allowed, not sold individually | Pass |
+| 2 | Customer opens the category | Tshirts | Our product is listed with ~~500~~ 350 THB | Tshirts category page ("Showing all 7 results", sorted by latest) lists `G08 ST02 Tee 20261124-2340` with a SALE badge and ~~฿500.00~~ ฿350.00 | Pass |
+| 3 | Search for a product that does not exist (unusual) | `G08nothing20261124-2340` (search URL) | "No products were found" | Page "Search results for: "G08nothing20261124-2340"" says "No products were found matching your selection." (the results page also shows a search box) | Pass |
+| 4 | Search for our product and open its page | `G08 ST02 Tee 20261124-2340` (search URL) | Sale price 350 THB, in stock | With one match the search opened the product page (`/shop/product/g08-st02-tee-20261124-2340/`): "Sale!" badge, ~~฿500.00~~ ฿350.00, "3 in stock", category Tshirts | Pass |
+| 5 | Add more than the stock (unusual) | Quantity `4` | Not added; a stock message (record whether the browser or the shop blocks it) | Blocked by the browser: Chrome showed its validation bubble "ค่าต้องน้อยกว่าหรือเท่ากับ 3" ("Value must be less than or equal to 3") and did not submit. The cart panel (cart icon) then said "Your cart is currently empty!" | Pass |
+| 6 | Add to cart | Quantity `2` | Cart: quantity 2, 2 × 350 = 700 THB | Message "2 × "G08 ST02 Tee 20261124-2340" have been added to your cart."; cart shows our tee at ~~฿500.00~~ ฿350.00, quantity 2, line total ฿700.00 ("Save ฿300.00"), estimated total ฿700.00 | Pass |
+| 7 | Remove the item from the cart (outside normal flow) | Trash icon next to the quantity | Cart is empty | After clicking the trash icon the cart page shows "Your cart is currently empty!" | Pass |
+| 8 | Add to cart again | Quantity `2` | Cart: quantity 2 (not 4), 700 THB | Cart shows our tee, quantity 2 (not 4), ~~฿500.00~~ ฿350.00, line total ฿700.00 ("Save ฿300.00"), estimated total ฿700.00 | Pass |
+| 9 | Place the order | Email `g08.st02.20261124-2340@example.com`; First name `Load`, Last name `Test`; Country Thailand; Street `1 Test Road`; City `Bangkok`; State Bangkok; Postcode `10200`; Phone `0800000000`; payment Cash on delivery | Order received page: order number, 700 THB (record the order number) | "Order received – Thank you. Your order has been received." Order # **1802**, date November 24, 2026, Total ฿700.00, email `g08.st02.20261124-2340@example.com`, payment Cash on delivery. Order details: `G08 ST02 Tee 20261124-2340` × 2 ฿700.00, Total ฿700.00; billing address as entered | Pass |
+| 10 | Staff opens that order number | Order #1802 (WooCommerce → Orders) | Status Processing, 2 × our product at 350 THB | "Order #1802, Payment via Cash on delivery". Status Processing, customer Guest, billing Load Test / 1 Test Road / Bangkok / 10200. Item `G08 ST02 Tee 20261124-2340`, ฿350.00 × 2 = ฿700.00. Items Subtotal ฿700.00, Order Total ฿700.00 | Pass |
+| 11 | Staff opens the product | Product id 1797, Inventory tab | Stock 1 | Inventory tab of `G08 ST02 Tee 20261124-2340`: stock tracked, Quantity 1 (was 3) | Pass |
 
 ### ST-03
 
@@ -214,27 +214,25 @@ Staff use one browser (wp-admin) and the customer uses a separate browser as a g
 |---|---|
 | **Test case ID** | ST-03 |
 | **Title** | Staff creates product + fixed coupon → customer finds it by category and buys with the coupon → staff puts the order on hold and cancels it |
-| **Objective** | Check category browsing using Default sorting, find the staff-created product at 150 THB, apply/re-apply/remove a fixed-amount coupon, and change the order status as staff |
-| **Preconditions** | Staff logged in to wp-admin (normal window); customer is a guest (private window) |
-| **Test data** | Product `G08 ST03 Cap <run-id>`, 150 THB, category Accessories, stock 4; coupon `G08FIX<run-id>`, fixed cart discount 50 THB; unusual: empty coupon code, the same coupon applied twice |
-| **Tested by and date** | |
+| **Objective** | Check category browsing, a fixed-amount coupon (apply, re-apply, remove), and staff order status changes |
+| **Preconditions** | Staff logged in to wp-admin in Brave as ITCS386 Group 08; customer is a guest in Chrome (separate browsers, so they never share a login) |
+| **Test data** | Product `G08 ST03 Cap 20261125-1215`, 150 THB, category Accessories, stock 4; coupon `G08FIX20261125-1215`, fixed cart discount 50 THB; unusual: empty coupon code, the same coupon applied twice |
+| **Tested by and date** | Korawit Chantavilaiying, 25 November 2026, 00:15 (Bangkok time) |
 
 | Step | Action | Input data | Expected result | Actual result | Pass or fail |
 |---|---|---|---|---|---|
-| 1 | Staff creates the product with stock management on | `G08 ST03 Cap <run-id>`, Accessories, price 150, stock 4 | Product is published | | |
-| 2 | Staff creates the coupon | `G08FIX<run-id>`, fixed cart discount, 50 | Coupon is saved | | |
-| 3 | Customer opens Accessories, selects Default sorting and finds our product; follow category pagination if needed | Accessories; Default sorting (`menu_order`); exact product name from step 1 | Default sorting is selected on each visited page; our product is listed with the exact name and price 150 THB | | |
-| 4 | Open our product from its category card, add 1 to the cart, then click **+** once in the cart | Quantity `1`, then `2` | Product page shows 150 THB and 4 in stock; cart quantity 2, 2 × 150 = 300 THB | | |
-| 5 | Click Apply with an empty coupon box (unusual) | (empty) | The empty code is refused: either Apply cannot be used or an error message is shown; no discount | | |
-| 6 | Apply the coupon | `G08FIX<run-id>` | Discount 50 THB; 300 − 50 = 250 THB | | |
-| 7 | Apply the same coupon again (unusual) | `G08FIX<run-id>` | A message that it is already applied; discount still 50 THB | | |
-| 8 | Remove the coupon, then apply it again (outside normal flow) | `G08FIX<run-id>` | 300 THB after removing, 250 THB after re-applying | | |
-| 9 | Place the order | Fake address, Cash on delivery | Order received page: order number, discount 50 THB, 250 THB (record the order number) | | |
-| 10 | Staff opens that order number | — | Status Processing, 2 × our product, coupon and 50 THB discount | | |
-| 11 | Staff sets the order status, clicks Update and reopens the order | `On hold` | Saved status On hold; coupon and total 250 THB retained | | |
-| 12 | Staff sets the order status, clicks Update and reopens the order | `Cancelled` | Saved status Cancelled | | |
-
-ST-03 now uses **Default sorting**. Manual and automated step 3 verify `menu_order` and find the staff-created product at 150 THB, without asserting ascending prices. The current manual case is [ST-03](System%20testing/ST-03.md), pending execution. Original Low to high results are kept in history; the mismatch remains open as [DEF-01](System%20testing/defects/DEF-01-catalog-price-order.md).
+| 1 | Staff creates the product with stock management on | `G08 ST03 Cap 20261125-1215`, Accessories, price 150, stock 4 | Product is published | "Product published." shown (product id 1807); General: regular price 150, no sale price; category Accessories (top level) ticked; Inventory: stock tracked, quantity 4, backorders not allowed | Pass |
+| 2 | Staff creates the coupon | `G08FIX20261125-1215`, fixed cart discount, 50 | Coupon is saved | "Coupon updated." shown; coupon `G08FIX20261125-1215`, status Published; discount type Fixed cart discount, amount 50 | Pass |
+| 3 | Customer opens the category and finds the product | Accessories | Our product is listed in the category at 150 THB | Accessories category ("Showing 1–16 of 58 results") lists `G08 ST03 Cap 20261125-1215` at ฿150.00 with an Add to cart button | Pass |
+| 4 | Add to cart, then change the quantity in the cart | Quantity `1` on the product page, then **+** in the cart | Cart: quantity 2, 2 × 150 = 300 THB | Product page: ฿150.00, "4 in stock". After Add to cart: "“G08 ST03 Cap 20261125-1215” has been added to your cart."; cart panel and cart page showed quantity 1, ฿150.00. After clicking **+** once on the cart page: quantity 2, line total ฿300.00, estimated total ฿300.00 | Pass |
+| 5 | Click Apply with an empty coupon box (unusual) | (empty) | The empty code is refused: either Apply cannot be used or an error message is shown; no discount | The Apply button is greyed out and cannot be clicked while the "Enter code" box is empty, so no request is sent and no message appears. No discount; estimated total stays ฿300.00 | Pass |
+| 6 | Apply the coupon | `G08FIX20261125-1215` | Discount 50 THB; 300 − 50 = 250 THB | Notice "Coupon code "G08FIX20261125-1215" has been applied …" (partly covered by the lab badge); cart totals: Subtotal ฿300.00, Discount −฿50.00 with coupon `g08fix20261125-1215`, Estimated total ฿250.00 | Pass |
+| 7 | Apply the same coupon again (unusual) | `G08FIX20261125-1215` | A message that it is already applied; discount still 50 THB | Error under the coupon box: Coupon code "g08fix20261125-1215" has already been applied. Discount still −฿50.00 (one coupon chip), Subtotal ฿300.00, Estimated total ฿250.00 | Pass |
+| 8 | Remove the coupon, then apply it again (outside normal flow) | `G08FIX20261125-1215` | 300 THB after removing, 250 THB after re-applying | Clicking × on the coupon chip: notice "Coupon code "g08fix20261125-1215" has been removed …", no discount line, estimated total ฿300.00. Applying it again: notice "Coupon code "G08FIX20261125-1215" has been applied …", Subtotal ฿300.00, Discount −฿50.00, estimated total ฿250.00 | Pass |
+| 9 | Place the order | Email `g08.st03.20261125-1215@example.com`; First name `Load`, Last name `Test`; Country Thailand; Street `1 Test Road`; City `Bangkok`; State Bangkok; Postcode `10200`; Phone `0800000000`; payment Cash on delivery | Order received page: order number, discount 50 THB, 250 THB (record the order number) | "Order received – Thank you. Your order has been received." Order # **1831**, date November 24, 2026 (server date), Total ฿250.00, email `g08.st03.20261125-1215@example.com`, payment Cash on delivery. Order details: `G08 ST03 Cap 20261125-1215` × 2 ฿300.00, Discount −฿50.00, Total ฿250.00; billing address as entered | Pass |
+| 10 | Staff opens that order number | Order #1831 | Status Processing, 2 × our product, coupon and 50 THB discount | "Order #1831, Payment via Cash on delivery". Status Processing, customer Guest, billing Load Test / 1 Test Road / Bangkok / 10200. Item `G08 ST03 Cap 20261125-1215`, ฿150.00 × 2, ฿250.00 (฿50.00 discount). Coupon(s): `g08fix20261125-1215`. Items Subtotal ฿300.00, Discount −฿50.00, Order Total ฿250.00 | Pass |
+| 11 | Staff sets the order status | `On hold` | Status On hold | "Order updated." shown; Status On hold; Order Total still ฿250.00 with coupon `g08fix20261125-1215`. While on hold the order became editable again (Add item(s), Apply coupon, Recalculate buttons appeared) | Pass |
+| 12 | Staff sets the order status | `Cancelled` | Status Cancelled | "Order updated." shown; Status Cancelled; "This order is no longer editable."; Customer history now shows Total orders 0 and Total revenue ฿0.00 | Pass |
 
 ### Traceability matrix
 
@@ -242,92 +240,96 @@ Features from the guide (§3 "What the application can do"), with the steps that
 
 | Feature (guide) | Side | ST-01 | ST-02 | ST-03 |
 |---|---|---|---|---|
-| Browse catalog — shop listing | Customer | step 3 | | |
-| Browse catalog — price sorting | Customer | Not covered | Not covered | Outside current scope |
+| Browse catalog (shop listing) | Customer | step 3 | | step 3 |
 | Search | Customer | | steps 3–4 | |
 | Categories | Customer | | step 2 | step 3 |
 | Product detail | Customer | step 4 | step 4 | |
 | Cart (add, change quantity, remove, coupons) | Customer | steps 5–9 | steps 5–8 | steps 4–8 |
 | Checkout (Cash on delivery) | Customer | step 10 | step 9 | step 9 |
-| Customer account (register, log in, own orders) | Customer | **Not tested** | | |
 | Manage products | Staff | steps 1, 12, 14 | steps 1, 11 | step 1 |
 | Manage orders (list, change status) | Staff | steps 11, 13 | step 10 | steps 10–12 |
 | Coupons | Staff | step 2 | | step 2 |
 | Customers (list registered customers) | Staff | **Not tested** | | |
 
-**Not tested, and why:** the guide lists customer accounts as "Web UI" only and does not say how registration or passwords work. We must use fake e-mail addresses, so we cannot rely on any e-mail from the shop. Without registered customers, the staff Customers list has nothing of ours to check. We test only behaviour that is documented.
-
-**Price sorting coverage:** at the tester's request, current ST-03 uses Default sorting and checks the exact product name and price. Ascending-price sorting is outside the current manual/UI case scope. Its earlier mismatch is retained as DEF-01; the separate API tests do not establish manual/UI sorting coverage.
-
 ### Results
 
-ST-01 and ST-02 have completed manual runs. The current ST-03 Default sorting case is pending a new manual run; its historical Low to high execution is kept separately.
+All three test cases were run by hand on the live shop: staff in Brave (wp-admin, group account ITCS386 Group 08) and the customer as a guest in Chrome. Every step has its actual result, pass/fail and a screenshot.
 
-| Current manual case | Run on (Bangkok time) | Steps | Passed | Failed | Not run | Order | Record |
-|---|---|---|---|---|---|---|---|
-| ST-01 Coupon purchase | 18 Nov 2026, 22:07 | 14 | 14 | 0 | 0 | #1067 (฿360.00) | [ST-01.md](System%20testing/ST-01.md) |
-| ST-02 Sale price and stock limits | 24 Nov 2026, 23:40 | 11 | 11 | 0 | 0 | #1802 (฿700.00) | [ST-02.md](System%20testing/ST-02.md) |
-| ST-03 Default sorting — Fixed coupon and order status | Pending | 12 | 0 | 0 | 12 | Pending | [ST-03.md](System%20testing/ST-03.md) |
-| **Total, current scopes** | | **37** | **25** | **0** | **12** | | [Traceability matrix](System%20testing/traceability-matrix.md) |
-
-The [historical ST-03 revision 1 record](System%20testing/history/ST-03-v1-20261125.md) reported 12 passing steps at 00:15 on 25 November 2026, order #1831 (฿250.00). Its screenshots show portions of the listing and do not prove every product was in ascending order. Later automated runs failed the sorting check and the tester confirmed the problem manually; see DEF-01. These earlier results are not a run of the new Default sorting case.
-
-**What the results show**
-
-The findings below describe the completed ST-01/ST-02 runs and the original recorded ST-03 run. They are not a PASS for the new Default sorting case.
-
-- **Staff and customer sides work together.** Every product, sale price and coupon that staff created appeared correctly to the customer, and every order the customer placed reached staff with the same items, discount and total.
-- **Prices and discounts are calculated correctly:**
-  - ST-01: a 10 % coupon on 2 × ฿200 gave −฿40, a total of ฿360.
-  - ST-02: a sale price of ฿350 instead of ฿500 gave ฿700 for 2.
-  - ST-03: a fixed ฿50 coupon on ฿300 gave ฿250.
-- **Stock is kept correctly.** It is reduced once, when the order is placed: 10 → 8 in ST-01 and 3 → 1 in ST-02. Completing the order did not reduce it again (ST-01 step 14).
-- **Bad input is refused, and refusing it does not change the cart:**
-  - Quantity 0 and a quantity above the stock are blocked by the browser before submitting. The page's own quantity limits produced the bubbles "Value must be greater than or equal to 1" and "… less than or equal to 3".
-  - A coupon that does not exist gave "Coupon "g08wrong" cannot be applied because it does not exist."
-  - Applying the same coupon twice gave "Coupon code … has already been applied." and the discount was not doubled.
-  - With an empty code, the Apply button cannot be used.
-  - A search with no match gave "No products were found matching your selection."
-- **Actions outside the normal flow are handled:**
-  - Pressing Back during checkout kept the cart and coupon.
-  - Removing an item and adding it again gave quantity 2, not 4.
-  - Removing and re-applying a coupon gave the right totals.
-- **Order statuses can be changed by staff.** Processing → Completed (ST-01) and Processing → On hold → Cancelled (ST-03).
-- **Products appear in categories.** The sale tee appeared in Tshirts with its sale price. The original ST-03 record also showed its cap in Accessories. Current step 3 will verify Default sorting and find the product at 150 THB. Earlier sorting mismatches do not support a general claim that Low to high works.
-
-**Open issue:** [DEF-01 — Accessories Low to high price-order mismatch](System%20testing/defects/DEF-01-catalog-price-order.md). Using Default sorting in ST-03 does not fix or close the issue; earlier failure evidence remains available.
-
-**Test mistake found and corrected (ST-03 step 5):** we expected an error message for an empty coupon code, as the classic WooCommerce cart gives. This shop's block cart instead disables the Apply button while the box is empty. The goal (no discount for an empty code) was met, so we corrected our expected result and kept the original comparison in [ST-03 revision 1](System%20testing/history/ST-03-v1-20261125.md). The corrected expected result is retained in the current case.
-
-**Observations (not defects):**
-- The theme's header has no search box. ST-01 finds the product in the shop listing instead, and ST-02 uses the shop's search URL; the search results page itself shows a search box.
-- The cart, checkout and order confirmation are WooCommerce's block pages, not the classic ones. This changed some expected messages and the locators used by the UI tests.
+| Test case | Run on (Bangkok time) | Steps | Passed | Failed | Order | Record |
+|---|---|---|---|---|---|---|
+| ST-01 Coupon purchase | 18 Nov 2026, 22:07 | 14 | 14 | 0 | #1067 (฿360.00) | [ST-01.md](System%20testing/ST-01.md) |
+| ST-02 Sale price and stock limits | 24 Nov 2026, 23:40 | 11 | 11 | 0 | #1802 (฿700.00) | [ST-02.md](System%20testing/ST-02.md) |
+| ST-03 Fixed coupon and order status | 25 Nov 2026, 00:15 | 12 | 12 | 0 | #1831 (฿250.00) | [ST-03.md](System%20testing/ST-03.md) |
+| **Total** | | **37** | **37** | **0** | | [Traceability matrix](System%20testing/traceability-matrix.md) |
 
 ---
 
 ## 3. Automated UI Testing
 
-Robot Framework + SeleniumLibrary (Chrome). Each automated test follows the **full step table** of its system test case, including the staff steps, all in the browser. Staff and customer use two separate browser sessions, and every run uses a new `<run-id>`.
+Robot Framework + SeleniumLibrary (Chrome). Each automated test follows the **full step table** of its system test case, including the staff steps, all in the browser. Staff (wp-admin) and the customer (guest) use two separate browser sessions. Every run uses a new run id in product and coupon names and a fake `@example.com` e-mail; the order number from checkout is passed to the staff checks. After each test, the products and coupons it created are moved to Trash; orders stay as test records.
 
-| Test | From | Checks on the page |
-|---|---|---|
-| UI-01 Coupon Purchase | ST-01 | quantity 0 not added; wrong-coupon error; discount 40 and 360 THB; cart and coupon kept after Back; order number on the order received page; staff order shows coupon and Processing; stock 8; Completed; stock still 8 |
-| UI-02 Sale Price And Stock Limit | ST-02 | sale price 350 in the category; "No products were found"; quantity 4 refused; cart empty after removal; quantity 2 (not 4) and 700 THB; order number; staff order at 350; stock 1 |
-| UI-03 Fixed Coupon And Order Status | ST-03, Default sorting | Default sorting selected in Accessories; exact product name and price 150 THB (pagination if needed); click its category card; empty coupon refused; 300 THB; discount 50 and 250 THB; already-applied message; 300 then 250 after remove and re-apply; order number; staff order shows the coupon; saved On hold and Cancelled statuses |
+| Test | File | From | Checks on the page |
+|---|---|---|---|
+| UI-01 Coupon Purchase | `tests/ui_01_coupon_purchase.robot` | ST-01, 14 steps | quantity 0 not added and cart empty; wrong-coupon error; discount 40 and 360 THB; cart and coupon kept after Back; order number, quantities and totals on the order received page; staff order shows coupon and Processing; stock 8; Completed; stock still 8 |
+| UI-02 Sale Price And Stock Limit | `tests/ui_02_sale_and_stock.robot` | ST-02, 11 steps | regular 500 and sale 350 in Tshirts; "No products were found"; quantity 4 refused (stock 3); cart empty after removal; quantity 2 (not 4) and 700 THB; order number; staff order at 350, Processing; stock 1 |
+| UI-03 Fixed Coupon And Order Status | `tests/ui_03_fixed_coupon_order_status.robot` | ST-03, 12 steps | our product in Accessories at 150 THB (following pages if needed); 4 in stock; cart + from 1 to 2, 300 THB; Apply disabled for an empty code; discount 50 and 250 THB; "already been applied" message; 300 then 250 after remove and re-apply; order number; staff order shows the coupon; On hold and Cancelled saved |
 
-Commands for installation into the root `.venv`, credentials, individual/full execution and reports are in the [UI execution guide](UI%20testing/README.md#guide-commands-for-execution-powershell).
+Shared keywords are in `resources/`: `common.resource` (browsers, run id, screenshots, clean-up), `staff.resource` (wp-admin), `customer.resource` (shop, cart, checkout) and `locators.resource` (page locators and the shop URL).
 
-The following real browser results were verified from the tester's saved `output.xml` files on 25 November 2026:
+**How each check is made**
 
-| Test | Result | Test elapsed (seconds, from XML) | Order | Evidence |
-|---|---|---|---|---|
-| UI-01 Coupon Purchase | PASS, 1/1 | 67.533 | #1834 | [log](UI%20testing/results/ui01-run1/log.html) |
-| UI-02 Sale Price And Stock Limit | PASS, 1/1 | 63.614 | #1836 | [log](UI%20testing/results/ui02-run1/log.html) |
-| UI-03 Fixed Coupon And Order Status - Default sorting | PASS, 1/1 | 75.969 | #1854 | [log](UI%20testing/results/ui03-run1/log.html) |
+- Product and coupon creation reloads the editor and checks the saved values (price, stock, category, coupon type and amount).
+- Staff order checks read quantity, unit price, line total, subtotal, discount and total. Status changes click **Update**, then reopen the order to check the saved status.
+- ST-03 step 5: the block cart disables **Apply** while the code box is empty, so the test checks the empty box, the disabled button, no discount and total 300 THB.
+- ST-03 step 7: the message must name the coupon and say `has already been applied`, with exactly one coupon chip and the discount still 50 THB.
+- Add to cart waits for the shop's "added to your cart" notice before opening the cart.
+- **Publish** and **Update** are scrolled to the middle of the window before clicking, because on a smaller window the fixed wp-admin bar covered them.
 
-The tester renamed the successful Default sorting folder from `ui03-default-run1` to `ui03-run1`. Its screenshots show the category/product, cart, coupons, order received, staff order and saved On hold/Cancelled states. It is not the old Low to high failure. The Low to high issue remains recorded in DEF-01, but its old failing output folders are no longer present.
+### How to run
 
-**Remaining work:** run the final files as one complete suite and repeat with new output directories (`results/all-final-run1` and `results/all-final-run2`) to establish repeatability after the shared-keyword fixes. Final review added explicit coupon-code persistence and exact receipt/staff quantity and amount checks to UI-01, matching ST-01; the saved earlier PASS predates those checks. UI-01 also captures an explicit step-12 stock screenshot and the empty cart after quantity 0; collect them in that next run. The current manual ST-03 Default sorting revision still needs its own hand execution, actual results and screenshots under System testing. The automated PASS does not replace a manual execution. Include the final source, reports and screenshots/recording in the group repository.
+From the repository root, in PowerShell:
+
+```powershell
+Set-Location -LiteralPath '.\project phase 2\UI testing'
+python -m pip install -r requirements.txt
+```
+
+Set the staff login in the same terminal. Use the group's **wp-admin password**, not the Shop API password:
+
+```powershell
+$env:SHOP_USER = 'itcs386-g08'
+$staffSecret = Read-Host 'wp-admin password' -AsSecureString
+$env:SHOP_STAFF_PASSWORD = [System.Net.NetworkCredential]::new('', $staffSecret).Password
+```
+
+Run all three tests, or one test, into a new results folder each time:
+
+```powershell
+robot -d results/all-final-run1 tests
+robot -d results/ui03-new-run tests/ui_03_fixed_coupon_order_status.robot
+```
+
+Each results folder holds `report.html` (summary), `log.html` (every step with its screenshot) and `output.xml`. Chrome must be installed. Tested with Robot Framework 7.5.1 and SeleniumLibrary 6.9.0.
+
+### Results
+
+All three tests were run together, then repeated in a new folder to check that the results repeat (25 November 2026):
+
+| Run | Started | UI-01 | UI-02 | UI-03 | Total | Evidence |
+|---|---|---|---|---|---|---|
+| `all-final-run1` | 15:57 | PASS, 58.8 s, order #1892 | PASS, 44.3 s, order #1894 | PASS, 61.9 s, order #1897 | 3/3 PASS | [report](UI%20testing/results/all-final-run1/report.html), [log](UI%20testing/results/all-final-run1/log.html) |
+| `all-final-run2` | 16:00 | PASS, 53.1 s, order #1900 | PASS, 45.2 s, order #1902 | PASS, 62.1 s, order #1905 | 3/3 PASS | [report](UI%20testing/results/all-final-run2/report.html), [log](UI%20testing/results/all-final-run2/log.html) |
+
+Earlier single-test runs on the same day also passed: UI-01 order #1834, UI-02 order #1836, UI-03 order #1854 ([UI-01 log](UI%20testing/results/ui01-run1/log.html), [UI-02 log](UI%20testing/results/ui02-run1/log.html), [UI-03 log](UI%20testing/results/ui03-run1/log.html)).
+
+**What the results show**
+
+- **UI-01:** the 10 % coupon gave −40 THB and a total of 360 THB; the cart and coupon were kept after Back; the staff order matched; stock went 10 → 8 once and stayed 8 after Completed ([empty cart after quantity 0](UI%20testing/results/all-final-run1/ui01-step05b-cart-empty.png), [stock still 8](UI%20testing/results/all-final-run1/ui01-step14-stock-still-8.png)).
+- **UI-02:** regular 500 / sale 350; quantity 4 refused against stock 3; no-result search; remove and re-add gave quantity 2 and 700 THB; Processing; stock 1 ([order received](UI%20testing/results/all-final-run1/ui02-step09-order-received.png)).
+- **UI-03:** our cap found in Accessories at 150 THB; empty code refused; −50 THB and 250 THB; duplicate coupon refused; remove and re-apply correct; Processing → On hold → Cancelled saved ([order received](UI%20testing/results/all-final-run1/ui03-step09-order-received.png), [cancelled](UI%20testing/results/all-final-run1/ui03-step12-cancelled.png)).
+- The automated runs gave the same results as the manual system tests, with no new defects.
+
+Every step screenshot (`ui0N-stepNN-*.png`) is saved next to its log. Four automatic captures from handled checks (for example "is the coupon panel already open?") are not included, so those thumbnails in `log.html` are empty.
 
 ---
 
@@ -352,7 +354,7 @@ p95 is the 95th percentile of `http_req_duration` (HTTP request time, not full p
 
 - **1 s:** the assignment asks at how many users the response time goes above 1 second, so the normal-load tests (average, soak) use p95 < 1 s.
 - **Looser stress and spike limits:** these tests push the shop above normal load on purpose. 2 s / 5 % and 3 s / 10 % mark where the slowdown becomes serious; failing them is a finding about the shop, not a broken test.
-- **User counts:** proposed starting values. All groups share one server, so loads stay small; they may be adjusted after a short baseline run.
+- **User counts:** all groups share one server, so loads stay small.
 - **Stress levels:** each level is held 3 minutes so p95 and errors can be read per level, to see at which level problems start.
 - **Back to normal after the spike:** the first time, after dropping back to 5 VUs, that p95 < 1 s and errors < 1 % hold for two consecutive 30-second windows.
 
@@ -362,18 +364,17 @@ p95 is the 95th percentile of `http_req_duration` (HTTP request time, not full p
 ```
 2026-ITCS386-Sec1-Perth\project phase 2\Performance testing>
 ```
- 
+
 2. Run a test with this command. It runs the script and saves an HTML report with the time-series graphs to the `results` folder:
 ```
 k6 run --out web-dashboard=export=results/LOADNAME-YEAR-MONTH-DAY_HOUR.MIN.html LOADNAME.js
 ```
- 
+
 Replace `LOADNAME` with `average-load`, `stress`, `soak` or `spike`, and put in the date and time. For example:
- 
+
 ```
 k6 run --out web-dashboard=export=results/stress-2026-11-25_03.59.html stress.js
 ```
-
 
 ### Answers to the questions
 

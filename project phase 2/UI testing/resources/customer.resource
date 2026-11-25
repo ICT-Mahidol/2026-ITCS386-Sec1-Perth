@@ -22,7 +22,8 @@ Customer Opens Product
     [Documentation]    Search for the exact product name; with one match the shop opens the product page.
     [Arguments]    ${name}
     Customer Searches For    ${name}
-    Product Name Should Be    ${name}
+    Wait Until Element Is Visible    ${PRODUCT_NAME_H1}
+    Element Text Should Be    ${PRODUCT_NAME_H1}    ${name}
 
 Customer Finds Product In Shop
     [Documentation]    Open the shop listing (newest first, so our new product is on the first page)
@@ -38,22 +39,15 @@ Customer Opens Product From Shop
     [Documentation]    Click our product in the shop listing and wait for its product page.
     [Arguments]    ${name}
     ${card}=    Category Card    ${name}
-    # Clicking the product title works whether the link is inside or around the title.
-    Click Element    ${card}//h2
-    Product Name Should Be    ${name}
-
-Product Name Should Be
-    [Documentation]    Check the exact product heading without depending on theme-specific CSS classes.
-    [Arguments]    ${name}
-    ${heading}=    Catenate    SEPARATOR=    ${PRODUCT_NAME_H1}    [normalize-space()="${name}"]
-    Wait Until Element Is Visible    ${heading}
-    Element Text Should Be    ${heading}    ${name}
+    # Click the title's actual link, so a click on blank space in the heading cannot be mistaken for navigation.
+    Click Element    ${card}//h2/a
+    Wait Until Element Is Visible    ${PRODUCT_NAME_H1}
+    Element Text Should Be    ${PRODUCT_NAME_H1}    ${name}
 
 Product Page Should Show
     [Arguments]    ${price_text}
-    Wait Until Element Is Visible    ${PRODUCT_PRICE}
     Element Should Contain    ${PRODUCT_PRICE}    ${price_text}
-    Wait Until Element Is Visible    ${PRODUCT_IN_STOCK}
+    Element Should Be Visible    ${PRODUCT_IN_STOCK}
 
 Product Sale And Stock Should Be
     [Arguments]    ${regular}    ${sale}    ${stock}
@@ -112,11 +106,15 @@ Cart Should Have
     [Documentation]    The block cart holds our product with this quantity and line total.
     [Arguments]    ${name}    ${quantity}    ${line_total_text}
     Customer Opens Cart
-    Wait Until Element Is Visible    ${CART_FORM}
-    Wait Until Element Contains    ${CART_FORM}    ${name}
-    Wait Until Element Is Visible    ${CART_QUANTITY}
-    Textfield Value Should Be    ${CART_QUANTITY}    ${quantity}
-    Wait Until Element Contains    ${CART_SUBTOTAL}    ${subtotal_text}
+    Wait Until Element Is Visible    ${CART_PRODUCT_NAME}
+    Element Should Contain    ${CART_PRODUCT_NAME}    ${name}
+    Wait Until Keyword Succeeds    15s    1s    Textfield Value Should Be    ${CART_QUANTITY}    ${quantity}
+    Wait Until Element Contains    ${CART_LINE_TOTAL}    ${line_total_text}
+    Amount Should Be    ${CART_LINE_TOTAL}    ${line_total_text}
+
+Cart Total Should Be
+    [Arguments]    ${total}
+    Wait Until Keyword Succeeds    20s    500ms    Amount Should Be    ${CART_TOTAL}    ${total}
 
 Customer Increases Cart Quantity To
     [Documentation]    Click the + button once in the block cart and wait until the quantity and totals update.
@@ -137,13 +135,14 @@ Customer Applies Coupon
     [Documentation]    Open the block cart's "Add coupons" panel if it is closed, type the code and click Apply.
     [Arguments]    ${code}
     Switch Browser    customer
-    ${collapsed}=    Get Element Count    ${COUPON_EXPAND}
-    IF    ${collapsed}    Click Element    ${COUPON_EXPAND}
+    ${open}=    Run Keyword And Return Status    Element Should Be Visible    ${COUPON_INPUT}
+    IF    not ${open}    Click Element    ${COUPON_PANEL_TOGGLE}
     Wait Until Element Is Visible    ${COUPON_INPUT}
-    # This is a React-controlled field: WebElement.clear() can leave the old value in React state.
+    # Keyboard events also clear React's state; .clear() alone can leave the previous code in state.
     Press Keys    ${COUPON_INPUT}    CTRL+a    BACKSPACE
     Textfield Value Should Be    ${COUPON_INPUT}    ${EMPTY}
-    IF    $code    Input Text    ${COUPON_INPUT}    ${code}    clear=${FALSE}
+    Should Not Be Empty    ${code}    msg=Use Apply Should Be Disabled For An Empty Code for the empty-code case.
+    Input Text    ${COUPON_INPUT}    ${code}    clear=${FALSE}
     Textfield Value Should Be    ${COUPON_INPUT}    ${code}
     Wait Until Element Is Enabled    ${APPLY_COUPON}
     Click Button    ${APPLY_COUPON}
@@ -196,11 +195,6 @@ Cart Should Keep Coupon
     ${lower_code}=    Convert To Lower Case    ${code}
     Should Contain    ${text}    ${lower_code}
 
-Cart Should Keep Coupon
-    [Arguments]    ${code}
-    ${lower}=    Convert To Lower Case    ${code}
-    Wait Until Element Contains    ${APPLIED_COUPONS}    ${lower}
-
 Customer Removes Coupon
     Switch Browser    customer
     Click Element    ${REMOVE_COUPON}
@@ -223,26 +217,25 @@ Customer Places Order
     Wait For Shop
     Input Text    ${BILLING_ADDRESS}    ${CUSTOMER_ADDRESS}
     Input Text    ${BILLING_CITY}    ${CUSTOMER_CITY}
+    Wait Until Element Is Visible    ${BILLING_STATE}
     Select From List By Value    ${BILLING_STATE}    ${CUSTOMER_STATE}
     Input Text    ${BILLING_POSTCODE}    ${CUSTOMER_POSTCODE}
     Input Text    ${BILLING_PHONE}    ${CUSTOMER_PHONE}
     Wait For Shop
     Wait Until Element Is Visible    ${PAY_CASH_ON_DELIVERY}
     Click Element    ${PAY_CASH_ON_DELIVERY}
+    ${cod_selected}=    Execute Javascript    return document.getElementById('radio-control-wc-payment-method-options-cod').checked;
+    Should Be True    ${cod_selected}    msg=Cash on delivery must be selected before placing the order.
     Scroll Element Into View    ${PLACE_ORDER}
     Wait For Shop
     Wait Until Element Is Enabled    ${PLACE_ORDER}
     Click Button    ${PLACE_ORDER}
-    Wait Until Location Contains    /checkout/order-received/    timeout=40s
-    Wait Until Element Is Visible    ${ORDER_RECEIVED_HEADING}
-    Wait Until Element Is Visible    ${ORDER_DETAILS}
-    ${url}=    Get Location
-    ${numbers}=    Get Regexp Matches    ${url}    /order-received/(\\d+)/    1
-    Length Should Be    ${numbers}    1
-    ${number}=    Set Variable    ${numbers}[0]
-    # Check the returned order id is also displayed, independently of theme-specific summary classes.
-    Wait Until Element Is Visible    xpath://main//*[normalize-space()="${number}"]
-    RETURN    ${number}
+    Wait Until Element Is Visible    ${ORDER_NUMBER}    timeout=40s
+    ${summary}=    Get Text    ${ORDER_NUMBER}
+    ${digits}=    Get Regexp Matches    ${summary}    (\\d+)    1
+    Length Should Be    ${digits}    1    msg=Expected one order number in "${summary}"
+    Log    Created order #${digits}[0] for ${email}    console=${TRUE}
+    RETURN    ${digits}[0]
 
 Order Received Page Should Show
     [Documentation]    Each text appears on the Order received page (summary, order details and totals).
@@ -250,7 +243,23 @@ Order Received Page Should Show
     Page Should Contain    Thank you. Your order has been received.
     Wait Until Element Is Visible    ${ORDER_RECEIVED_DETAILS}
     FOR    ${text}    IN    @{texts}
-        Wait Until Element Contains    ${ORDER_DETAILS}    ${text}
+        Element Should Contain    ${ORDER_RECEIVED_DETAILS}    ${text}
+    END
+
+Order Received Totals Should Be
+    [Documentation]    Verify the receipt's labelled total rows, so 250.00 cannot also satisfy a discount of 50.00.
+    [Arguments]    ${subtotal}    ${discount}    ${total}
+    # This shop's receipt has no Subtotal footer. Sum the displayed pre-discount product lines.
+    ${lines}=    Execute Javascript
+    ...    return [...document.querySelectorAll('table.wc-block-order-confirmation-totals__table tbody tr.order_item td.wc-block-order-confirmation-totals__total .amount')].map(e => e.textContent.replace(/[^0-9.]/g, ''));
+    Should Not Be Empty    ${lines}
+    ${actual_subtotal}=    Evaluate    sum(decimal.Decimal(v) for v in $lines)    modules=decimal
+    ${expected_subtotal}=    Evaluate    decimal.Decimal(str($subtotal))    modules=decimal
+    Should Be Equal    ${actual_subtotal}    ${expected_subtotal}
+    IF    float($discount) > 0
+        Receipt Amount Should Be    Discount    ${discount}
+    ELSE
+        Page Should Not Contain Element    xpath://table[contains(@class,"wc-block-order-confirmation-totals__table")]//tfoot//th[normalize-space()="Discount:"]
     END
     Receipt Amount Should Be    Total    ${total}
 
