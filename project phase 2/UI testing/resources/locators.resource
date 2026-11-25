@@ -30,8 +30,7 @@ ${COUPON_TYPE}             id:discount_type
 ${COUPON_AMOUNT}           id:coupon_amount
 
 # --- wp-admin: order editor ---
-# With HPOS orders open at admin.php?page=wc-orders&action=edit&id=<id>.
-# Without HPOS use ${SHOP}/wp-admin/post.php?action=edit&post= instead.
+# Confirmed in ST-02 step 10: orders open at admin.php?page=wc-orders&action=edit&id=<id> (HPOS).
 ${ORDER_EDIT_URL}          ${SHOP}/wp-admin/admin.php?page=wc-orders&action=edit&id=
 ${ORDER_STATUS}            id:order_status
 ${ORDER_SAVE}              css:button[name="save"]
@@ -46,7 +45,8 @@ ${PRODUCT_IN_STOCK}        css:p.stock.in-stock
 ${QUANTITY_INPUT}          css:form.cart input.qty
 ${ADD_TO_CART}             css:form.cart button[name="add-to-cart"]
 ${NO_PRODUCTS_FOUND}       css:.woocommerce-info, .woocommerce-no-products-found
-${PRODUCT_CARDS}           css:ul.products li.product
+# Listing cards are block markup on this shop: li.wc-block-product.product > h2.wp-block-post-title > a
+${PRODUCT_CARDS}           css:li.product
 
 # --- cart ---
 ${CART_FORM}               css:.wc-block-cart-items, form.woocommerce-cart-form

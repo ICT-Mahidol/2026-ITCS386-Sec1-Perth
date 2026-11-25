@@ -14,8 +14,8 @@ UI-03 Fixed Coupon And Order Status
     ${product}=    Set Variable    G08 UI03 Cap ${RUN_ID}
     ${coupon}=    Set Variable    G08FIX${RUN_ID_COMPACT}
 
-    # Step 1: staff creates the product in Accessories (150 THB, stock 5)
-    Staff Creates Product    ${product}    150    5    category=Accessories
+    # Step 1: staff creates the product in Accessories (150 THB, stock 4)
+    Staff Creates Product    ${product}    150    4    category=Accessories
     Step Screenshot    ui03-step01-product-created
 
     # Step 2: staff creates a fixed cart coupon of 50 THB
@@ -33,13 +33,13 @@ UI-03 Fixed Coupon And Order Status
     Customer Opens Product    ${product}
     Customer Adds To Cart    1
     Cart Should Have    ${product}    1    150.00
-    Customer Changes Cart Quantity    2
+    Customer Increases Cart Quantity To    2
     Cart Should Have    ${product}    2    300.00
     Step Screenshot    ui03-step04-cart-300
 
-    # Step 5 (unusual): Apply with an empty coupon box gives an error and no discount
-    Customer Applies Coupon    ${EMPTY}
-    Coupon Error Should Be Shown
+    # Step 5 (unusual): with an empty coupon box, Apply cannot be used and there is no discount
+    # (the manual run showed the block cart disables Apply instead of showing an error; see ST-03 step 5)
+    Apply Should Be Disabled For An Empty Code
     Cart Should Have No Discount
     Step Screenshot    ui03-step05-empty-coupon
 

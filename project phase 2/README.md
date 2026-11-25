@@ -151,7 +151,9 @@ T4 covers the negative-price partition and checks that the create response prese
 
 ## 2. System Testing
 
-Staff use a normal browser window (wp-admin); the customer uses a separate private window, so the two never share a login. `<run-id>` is the date and time of the run. Totals are item totals after discount and **before shipping**. Where the guide does not give an exact message, the expected result says "an error message" and the actual text is recorded.
+The test cases below are the designs. The executed versions, with the actual result, pass/fail and a screenshot for every step, are in the [`System testing`](System%20testing) folder; the results are summarised at the end of this section.
+
+Staff use one browser (wp-admin) and the customer uses a separate browser as a guest, so the two never share a login. `<run-id>` is the date and time of the run. Totals are item totals after discount and **before shipping**. Where the guide does not give an exact message, the expected result says "an error message" and the actual text is recorded.
 
 ### ST-01
 
@@ -214,16 +216,16 @@ Staff use a normal browser window (wp-admin); the customer uses a separate priva
 | **Title** | Staff creates product + fixed coupon → customer finds it by category and buys with the coupon → staff puts the order on hold and cancels it |
 | **Objective** | Check category browsing with price sorting, a fixed-amount coupon (apply, re-apply, remove), and staff order status changes |
 | **Preconditions** | Staff logged in to wp-admin (normal window); customer is a guest (private window) |
-| **Test data** | Product `G08 ST03 Cap <run-id>`, 150 THB, category Accessories, stock 5; coupon `G08FIX<run-id>`, fixed cart discount 50 THB; unusual: empty coupon code, the same coupon applied twice |
+| **Test data** | Product `G08 ST03 Cap <run-id>`, 150 THB, category Accessories, stock 4; coupon `G08FIX<run-id>`, fixed cart discount 50 THB; unusual: empty coupon code, the same coupon applied twice |
 | **Tested by and date** | |
 
 | Step | Action | Input data | Expected result | Actual result | Pass or fail |
 |---|---|---|---|---|---|
-| 1 | Staff creates the product with stock management on | `G08 ST03 Cap <run-id>`, Accessories, price 150, stock 5 | Product is published | | |
+| 1 | Staff creates the product with stock management on | `G08 ST03 Cap <run-id>`, Accessories, price 150, stock 4 | Product is published | | |
 | 2 | Staff creates the coupon | `G08FIX<run-id>`, fixed cart discount, 50 | Coupon is saved | | |
 | 3 | Customer opens the category and sorts by price | Accessories, sort by price low to high | Our product is listed; prices shown in ascending order | | |
 | 4 | Add to cart, then change the quantity in the cart | Quantity `1`, then `2` | Cart: quantity 2, 2 × 150 = 300 THB | | |
-| 5 | Click Apply with an empty coupon box (unusual) | (empty) | An error message, no discount | | |
+| 5 | Click Apply with an empty coupon box (unusual) | (empty) | The empty code is refused: either Apply cannot be used or an error message is shown; no discount | | |
 | 6 | Apply the coupon | `G08FIX<run-id>` | Discount 50 THB; 300 − 50 = 250 THB | | |
 | 7 | Apply the same coupon again (unusual) | `G08FIX<run-id>` | A message that it is already applied; discount still 50 THB | | |
 | 8 | Remove the coupon, then apply it again (outside normal flow) | `G08FIX<run-id>` | 300 THB after removing, 250 THB after re-applying | | |
@@ -251,6 +253,46 @@ Features from the guide (§3 "What the application can do"), with the steps that
 | Customers (list registered customers) | Staff | **Not tested** | | |
 
 **Not tested, and why:** the guide lists customer accounts as "Web UI" only and does not say how registration or passwords work. We must use fake e-mail addresses, so we cannot rely on any e-mail from the shop. Without registered customers, the staff Customers list has nothing of ours to check. We test only behaviour that is documented.
+
+### Results
+
+All three test cases were run by hand on the live shop: staff in Brave (wp-admin, group account ITCS386 Group 08) and the customer as a guest in Chrome. Every step has its actual result, pass/fail and a screenshot.
+
+| Test case | Run on (Bangkok time) | Steps | Passed | Failed | Order | Record |
+|---|---|---|---|---|---|---|
+| ST-01 Coupon purchase | 18 Nov 2026, 22:07 | 14 | 14 | 0 | #1067 (฿360.00) | [ST-01.md](System%20testing/ST-01.md) |
+| ST-02 Sale price and stock limits | 24 Nov 2026, 23:40 | 11 | 11 | 0 | #1802 (฿700.00) | [ST-02.md](System%20testing/ST-02.md) |
+| ST-03 Fixed coupon and order status | 25 Nov 2026, 00:15 | 12 | 12 | 0 | #1831 (฿250.00) | [ST-03.md](System%20testing/ST-03.md) |
+| **Total** | | **37** | **37** | **0** | | [Traceability matrix](System%20testing/traceability-matrix.md) |
+
+**What the results show**
+
+- **Staff and customer sides work together.** Every product, sale price and coupon that staff created appeared correctly to the customer, and every order the customer placed reached staff with the same items, discount and total.
+- **Prices and discounts are calculated correctly:**
+  - ST-01: a 10 % coupon on 2 × ฿200 gave −฿40, a total of ฿360.
+  - ST-02: a sale price of ฿350 instead of ฿500 gave ฿700 for 2.
+  - ST-03: a fixed ฿50 coupon on ฿300 gave ฿250.
+- **Stock is kept correctly.** It is reduced once, when the order is placed: 10 → 8 in ST-01 and 3 → 1 in ST-02. Completing the order did not reduce it again (ST-01 step 14).
+- **Bad input is refused, and refusing it does not change the cart:**
+  - Quantity 0 and a quantity above the stock are blocked by the browser before submitting. The page's own quantity limits produced the bubbles "Value must be greater than or equal to 1" and "… less than or equal to 3".
+  - A coupon that does not exist gave "Coupon "g08wrong" cannot be applied because it does not exist."
+  - Applying the same coupon twice gave "Coupon code … has already been applied." and the discount was not doubled.
+  - With an empty code, the Apply button cannot be used.
+  - A search with no match gave "No products were found matching your selection."
+- **Actions outside the normal flow are handled:**
+  - Pressing Back during checkout kept the cart and coupon.
+  - Removing an item and adding it again gave quantity 2, not 4.
+  - Removing and re-applying a coupon gave the right totals.
+- **Order statuses can be changed by staff.** Processing → Completed (ST-01) and Processing → On hold → Cancelled (ST-03).
+- **Categories and sorting work.** The sale tee appears in Tshirts with its sale price, and Accessories sorted by price lists prices in ascending order with our cap among them.
+
+**Defects found:** none.
+
+**Test mistake found and corrected (ST-03 step 5):** we expected an error message for an empty coupon code, as the classic WooCommerce cart gives. This shop's block cart instead disables the Apply button while the box is empty. The goal (no discount for an empty code) was met, so we corrected our expected result and kept the original comparison in [ST-03.md](System%20testing/ST-03.md).
+
+**Observations (not defects):**
+- The theme's header has no search box. ST-01 finds the product in the shop listing instead, and ST-02 uses the shop's search URL; the search results page itself shows a search box.
+- The cart, checkout and order confirmation are WooCommerce's block pages, not the classic ones. This changed some expected messages and the locators used by the UI tests.
 
 ---
 
