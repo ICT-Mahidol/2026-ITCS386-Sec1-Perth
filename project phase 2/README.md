@@ -151,7 +151,7 @@ T4 covers the negative-price partition and checks that the create response prese
 
 ## 2. System Testing
 
-The test cases below are the designs. The executed versions, with the actual result, pass/fail and a screenshot for every step, are in the [`System testing`](System%20testing) folder; the results are summarised at the end of this section.
+The test cases below are the current designs. Execution records and screenshots are in [`System testing`](System%20testing); results are summarised at the end of this section. At the tester's latest request, ST-03 uses Default sorting in Accessories. A new manual execution and a full automated run of this scope are pending. Original Low to high records remain in history.
 
 Staff use one browser (wp-admin) and the customer uses a separate browser as a guest, so the two never share a login. `<run-id>` is the date and time of the run. Totals are item totals after discount and **before shipping**. Where the guide does not give an exact message, the expected result says "an error message" and the actual text is recorded.
 
@@ -214,7 +214,7 @@ Staff use one browser (wp-admin) and the customer uses a separate browser as a g
 |---|---|
 | **Test case ID** | ST-03 |
 | **Title** | Staff creates product + fixed coupon → customer finds it by category and buys with the coupon → staff puts the order on hold and cancels it |
-| **Objective** | Check category browsing with price sorting, a fixed-amount coupon (apply, re-apply, remove), and staff order status changes |
+| **Objective** | Check category browsing using Default sorting, find the staff-created product at 150 THB, apply/re-apply/remove a fixed-amount coupon, and change the order status as staff |
 | **Preconditions** | Staff logged in to wp-admin (normal window); customer is a guest (private window) |
 | **Test data** | Product `G08 ST03 Cap <run-id>`, 150 THB, category Accessories, stock 4; coupon `G08FIX<run-id>`, fixed cart discount 50 THB; unusual: empty coupon code, the same coupon applied twice |
 | **Tested by and date** | |
@@ -223,16 +223,18 @@ Staff use one browser (wp-admin) and the customer uses a separate browser as a g
 |---|---|---|---|---|---|
 | 1 | Staff creates the product with stock management on | `G08 ST03 Cap <run-id>`, Accessories, price 150, stock 4 | Product is published | | |
 | 2 | Staff creates the coupon | `G08FIX<run-id>`, fixed cart discount, 50 | Coupon is saved | | |
-| 3 | Customer opens the category and sorts by price | Accessories, sort by price low to high | Our product is listed; prices shown in ascending order | | |
-| 4 | Add to cart, then change the quantity in the cart | Quantity `1`, then `2` | Cart: quantity 2, 2 × 150 = 300 THB | | |
+| 3 | Customer opens Accessories, selects Default sorting and finds our product; follow category pagination if needed | Accessories; Default sorting (`menu_order`); exact product name from step 1 | Default sorting is selected on each visited page; our product is listed with the exact name and price 150 THB | | |
+| 4 | Open our product from its category card, add 1 to the cart, then click **+** once in the cart | Quantity `1`, then `2` | Product page shows 150 THB and 4 in stock; cart quantity 2, 2 × 150 = 300 THB | | |
 | 5 | Click Apply with an empty coupon box (unusual) | (empty) | The empty code is refused: either Apply cannot be used or an error message is shown; no discount | | |
 | 6 | Apply the coupon | `G08FIX<run-id>` | Discount 50 THB; 300 − 50 = 250 THB | | |
 | 7 | Apply the same coupon again (unusual) | `G08FIX<run-id>` | A message that it is already applied; discount still 50 THB | | |
 | 8 | Remove the coupon, then apply it again (outside normal flow) | `G08FIX<run-id>` | 300 THB after removing, 250 THB after re-applying | | |
 | 9 | Place the order | Fake address, Cash on delivery | Order received page: order number, discount 50 THB, 250 THB (record the order number) | | |
 | 10 | Staff opens that order number | — | Status Processing, 2 × our product, coupon and 50 THB discount | | |
-| 11 | Staff sets the order status | `On hold` | Status On hold | | |
-| 12 | Staff sets the order status | `Cancelled` | Status Cancelled | | |
+| 11 | Staff sets the order status, clicks Update and reopens the order | `On hold` | Saved status On hold; coupon and total 250 THB retained | | |
+| 12 | Staff sets the order status, clicks Update and reopens the order | `Cancelled` | Saved status Cancelled | | |
+
+ST-03 now uses **Default sorting**. Manual and automated step 3 verify `menu_order` and find the staff-created product at 150 THB, without asserting ascending prices. The current manual case is [ST-03](System%20testing/ST-03.md), pending execution. Original Low to high results are kept in history; the mismatch remains open as [DEF-01](System%20testing/defects/DEF-01-catalog-price-order.md).
 
 ### Traceability matrix
 
@@ -240,7 +242,8 @@ Features from the guide (§3 "What the application can do"), with the steps that
 
 | Feature (guide) | Side | ST-01 | ST-02 | ST-03 |
 |---|---|---|---|---|
-| Browse catalog (shop listing, sorting) | Customer | step 3 | | step 3 |
+| Browse catalog — shop listing | Customer | step 3 | | |
+| Browse catalog — price sorting | Customer | Not covered | Not covered | Outside current scope |
 | Search | Customer | | steps 3–4 | |
 | Categories | Customer | | step 2 | step 3 |
 | Product detail | Customer | step 4 | step 4 | |
@@ -254,18 +257,24 @@ Features from the guide (§3 "What the application can do"), with the steps that
 
 **Not tested, and why:** the guide lists customer accounts as "Web UI" only and does not say how registration or passwords work. We must use fake e-mail addresses, so we cannot rely on any e-mail from the shop. Without registered customers, the staff Customers list has nothing of ours to check. We test only behaviour that is documented.
 
+**Price sorting coverage:** at the tester's request, current ST-03 uses Default sorting and checks the exact product name and price. Ascending-price sorting is outside the current manual/UI case scope. Its earlier mismatch is retained as DEF-01; the separate API tests do not establish manual/UI sorting coverage.
+
 ### Results
 
-All three test cases were run by hand on the live shop: staff in Brave (wp-admin, group account ITCS386 Group 08) and the customer as a guest in Chrome. Every step has its actual result, pass/fail and a screenshot.
+ST-01 and ST-02 have completed manual runs. The current ST-03 Default sorting case is pending a new manual run; its historical Low to high execution is kept separately.
 
-| Test case | Run on (Bangkok time) | Steps | Passed | Failed | Order | Record |
-|---|---|---|---|---|---|---|
-| ST-01 Coupon purchase | 18 Nov 2026, 22:07 | 14 | 14 | 0 | #1067 (฿360.00) | [ST-01.md](System%20testing/ST-01.md) |
-| ST-02 Sale price and stock limits | 24 Nov 2026, 23:40 | 11 | 11 | 0 | #1802 (฿700.00) | [ST-02.md](System%20testing/ST-02.md) |
-| ST-03 Fixed coupon and order status | 25 Nov 2026, 00:15 | 12 | 12 | 0 | #1831 (฿250.00) | [ST-03.md](System%20testing/ST-03.md) |
-| **Total** | | **37** | **37** | **0** | | [Traceability matrix](System%20testing/traceability-matrix.md) |
+| Current manual case | Run on (Bangkok time) | Steps | Passed | Failed | Not run | Order | Record |
+|---|---|---|---|---|---|---|---|
+| ST-01 Coupon purchase | 18 Nov 2026, 22:07 | 14 | 14 | 0 | 0 | #1067 (฿360.00) | [ST-01.md](System%20testing/ST-01.md) |
+| ST-02 Sale price and stock limits | 24 Nov 2026, 23:40 | 11 | 11 | 0 | 0 | #1802 (฿700.00) | [ST-02.md](System%20testing/ST-02.md) |
+| ST-03 Default sorting — Fixed coupon and order status | Pending | 12 | 0 | 0 | 12 | Pending | [ST-03.md](System%20testing/ST-03.md) |
+| **Total, current scopes** | | **37** | **25** | **0** | **12** | | [Traceability matrix](System%20testing/traceability-matrix.md) |
+
+The [historical ST-03 revision 1 record](System%20testing/history/ST-03-v1-20261125.md) reported 12 passing steps at 00:15 on 25 November 2026, order #1831 (฿250.00). Its screenshots show portions of the listing and do not prove every product was in ascending order. Later automated runs failed the sorting check and the tester confirmed the problem manually; see DEF-01. These earlier results are not a run of the new Default sorting case.
 
 **What the results show**
+
+The findings below describe the completed ST-01/ST-02 runs and the original recorded ST-03 run. They are not a PASS for the new Default sorting case.
 
 - **Staff and customer sides work together.** Every product, sale price and coupon that staff created appeared correctly to the customer, and every order the customer placed reached staff with the same items, discount and total.
 - **Prices and discounts are calculated correctly:**
@@ -284,11 +293,11 @@ All three test cases were run by hand on the live shop: staff in Brave (wp-admin
   - Removing an item and adding it again gave quantity 2, not 4.
   - Removing and re-applying a coupon gave the right totals.
 - **Order statuses can be changed by staff.** Processing → Completed (ST-01) and Processing → On hold → Cancelled (ST-03).
-- **Categories and sorting work.** The sale tee appears in Tshirts with its sale price, and Accessories sorted by price lists prices in ascending order with our cap among them.
+- **Products appear in categories.** The sale tee appeared in Tshirts with its sale price. The original ST-03 record also showed its cap in Accessories. Current step 3 will verify Default sorting and find the product at 150 THB. Earlier sorting mismatches do not support a general claim that Low to high works.
 
-**Defects found:** none.
+**Open issue:** [DEF-01 — Accessories Low to high price-order mismatch](System%20testing/defects/DEF-01-catalog-price-order.md). Using Default sorting in ST-03 does not fix or close the issue; earlier failure evidence remains available.
 
-**Test mistake found and corrected (ST-03 step 5):** we expected an error message for an empty coupon code, as the classic WooCommerce cart gives. This shop's block cart instead disables the Apply button while the box is empty. The goal (no discount for an empty code) was met, so we corrected our expected result and kept the original comparison in [ST-03.md](System%20testing/ST-03.md).
+**Test mistake found and corrected (ST-03 step 5):** we expected an error message for an empty coupon code, as the classic WooCommerce cart gives. This shop's block cart instead disables the Apply button while the box is empty. The goal (no discount for an empty code) was met, so we corrected our expected result and kept the original comparison in [ST-03 revision 1](System%20testing/history/ST-03-v1-20261125.md). The corrected expected result is retained in the current case.
 
 **Observations (not defects):**
 - The theme's header has no search box. ST-01 finds the product in the shop listing instead, and ST-02 uses the shop's search URL; the search results page itself shows a search box.
@@ -304,7 +313,21 @@ Robot Framework + SeleniumLibrary (Chrome). Each automated test follows the **fu
 |---|---|---|
 | UI-01 Coupon Purchase | ST-01 | quantity 0 not added; wrong-coupon error; discount 40 and 360 THB; cart and coupon kept after Back; order number on the order received page; staff order shows coupon and Processing; stock 8; Completed; stock still 8 |
 | UI-02 Sale Price And Stock Limit | ST-02 | sale price 350 in the category; "No products were found"; quantity 4 refused; cart empty after removal; quantity 2 (not 4) and 700 THB; order number; staff order at 350; stock 1 |
-| UI-03 Fixed Coupon And Order Status | ST-03 | product listed when sorted by price; empty-coupon error; 300 THB; discount 50 and 250 THB; already-applied message; 300 then 250 after remove and re-apply; order number; staff order shows the coupon; On hold; Cancelled |
+| UI-03 Fixed Coupon And Order Status | ST-03, Default sorting | Default sorting selected in Accessories; exact product name and price 150 THB (pagination if needed); click its category card; empty coupon refused; 300 THB; discount 50 and 250 THB; already-applied message; 300 then 250 after remove and re-apply; order number; staff order shows the coupon; saved On hold and Cancelled statuses |
+
+Commands for installation into the root `.venv`, credentials, individual/full execution and reports are in the [UI execution guide](UI%20testing/README.md#guide-commands-for-execution-powershell).
+
+The following real browser results were verified from the tester's saved `output.xml` files on 25 November 2026:
+
+| Test | Result | Test elapsed (seconds, from XML) | Order | Evidence |
+|---|---|---|---|---|
+| UI-01 Coupon Purchase | PASS, 1/1 | 67.533 | #1834 | [log](UI%20testing/results/ui01-run1/log.html) |
+| UI-02 Sale Price And Stock Limit | PASS, 1/1 | 63.614 | #1836 | [log](UI%20testing/results/ui02-run1/log.html) |
+| UI-03 Fixed Coupon And Order Status - Default sorting | PASS, 1/1 | 75.969 | #1854 | [log](UI%20testing/results/ui03-run1/log.html) |
+
+The tester renamed the successful Default sorting folder from `ui03-default-run1` to `ui03-run1`. Its screenshots show the category/product, cart, coupons, order received, staff order and saved On hold/Cancelled states. It is not the old Low to high failure. The Low to high issue remains recorded in DEF-01, but its old failing output folders are no longer present.
+
+**Remaining work:** run the final files as one complete suite and repeat with new output directories (`results/all-final-run1` and `results/all-final-run2`) to establish repeatability after the shared-keyword fixes. Final review added explicit coupon-code persistence and exact receipt/staff quantity and amount checks to UI-01, matching ST-01; the saved earlier PASS predates those checks. UI-01 also captures an explicit step-12 stock screenshot and the empty cart after quantity 0; collect them in that next run. The current manual ST-03 Default sorting revision still needs its own hand execution, actual results and screenshots under System testing. The automated PASS does not replace a manual execution. Include the final source, reports and screenshots/recording in the group repository.
 
 ---
 

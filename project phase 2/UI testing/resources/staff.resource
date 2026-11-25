@@ -9,6 +9,8 @@ Staff Creates Product
     Switch Browser    staff
     Go To    ${SHOP}/wp-admin/post-new.php?post_type=product
     Wait Until Element Is Visible    ${PRODUCT_TITLE}
+    ${draft_id}=    Get Value    id:post_ID
+    Remember For Clean Up    ${draft_id}
     Input Text    ${PRODUCT_TITLE}    ${name}
     Input Text    ${PRODUCT_REGULAR_PRICE}    ${price}
     IF    $sale_price    Input Text    ${PRODUCT_SALE_PRICE}    ${sale_price}
@@ -22,12 +24,36 @@ Staff Creates Product
     IF    $category
         Select Checkbox    xpath://ul[@id="product_catchecklist"]//label[normalize-space()="${category}"]/input
     END
+    Press Keys    ${STOCK_QUANTITY}    TAB
     Scroll Element Into View    ${PUBLISH}
-    Click Element    ${PUBLISH}
+    Wait Until Element Is Enabled    ${PUBLISH}
+    Click Button    ${PUBLISH}
     Wait Until Element Is Visible    ${ADMIN_NOTICE}
     Element Should Contain    ${ADMIN_NOTICE}    published
     ${post_id}=    Current Post Id
-    Remember For Clean Up    ${post_id}
+    Should Be Equal    ${post_id}    ${draft_id}
+    Reload Page
+    Wait Until Element Is Visible    ${PRODUCT_TITLE}
+    ${status}=    Get Value    id:post_status
+    Should Be Equal    ${status}    publish
+    Textfield Value Should Be    ${PRODUCT_TITLE}    ${name}
+    ${saved_price}=    Get Value    ${PRODUCT_REGULAR_PRICE}
+    Should Be Equal As Numbers    ${saved_price}    ${price}
+    ${saved_sale}=    Get Value    ${PRODUCT_SALE_PRICE}
+    IF    $sale_price
+        Should Be Equal As Numbers    ${saved_sale}    ${sale_price}
+    ELSE
+        Should Be Empty    ${saved_sale}
+    END
+    IF    $category
+        Checkbox Should Be Selected    xpath://ul[@id="product_catchecklist"]//label[normalize-space()="${category}"]/input
+    END
+    Click Element    ${INVENTORY_TAB}
+    Wait Until Element Is Visible    ${STOCK_QUANTITY}
+    Checkbox Should Be Selected    ${MANAGE_STOCK}
+    Textfield Value Should Be    ${STOCK_QUANTITY}    ${stock}
+    Radio Button Should Be Set To    ${BACKORDERS_GROUP}    no
+    Checkbox Should Not Be Selected    ${SOLD_INDIVIDUALLY}
     RETURN    ${post_id}
 
 Staff Creates Coupon
@@ -36,6 +62,8 @@ Staff Creates Coupon
     Switch Browser    staff
     Go To    ${SHOP}/wp-admin/post-new.php?post_type=shop_coupon
     Wait Until Element Is Visible    ${COUPON_CODE_FIELD}
+    ${draft_id}=    Get Value    id:post_ID
+    Remember For Clean Up    ${draft_id}
     Input Text    ${COUPON_CODE_FIELD}    ${code}
     Select From List By Value    ${COUPON_TYPE}    ${discount_type}
     Input Text    ${COUPON_AMOUNT}    ${amount}
@@ -84,10 +112,16 @@ Order Status Should Be
     Should Be Equal    ${value}    ${status}
 
 Staff Sets Order Status
+    [Documentation]    Save with Update, wait for the success notice, then reopen the order to verify persistence.
     [Arguments]    ${status}
     Switch Browser    staff
     Set Select By Script    order_status    ${status}
-    Click Element    ${ORDER_SAVE}
+    ${url}=    Get Location
+    Wait Until Element Is Enabled    ${ORDER_SAVE}
+    Click Button    ${ORDER_SAVE}
+    Wait Until Element Contains    ${ADMIN_NOTICE}    Order updated.
+    Go To    ${url}
+    Wait Until Page Contains Element    ${ORDER_STATUS}
     Wait Until Element Is Visible    ${ORDER_ITEMS}
     Order Status Should Be    ${status}
 
@@ -99,6 +133,28 @@ Order Should Show
         ${lower}=    Convert To Lower Case    ${coupon_code}
         Element Should Contain    ${ORDER_COUPONS}    ${lower}
     END
+
+Order Line Should Be
+    [Documentation]    Check the visible quantity, unit price and after-discount line total of our own product row.
+    [Arguments]    ${product_name}    ${quantity}    ${unit_price}    ${line_total}
+    ${row}=    Set Variable    xpath://tbody[@id="order_line_items"]/tr[td[@class="name"][@data-sort-value="${product_name}"]]
+    Wait Until Element Is Visible    ${row}
+    ${quantity_text}=    Get Text    ${row}/td[@class="quantity"]/div[@class="view"]
+    ${digits}=    Get Regexp Matches    ${quantity_text}    [0-9]+
+    Length Should Be    ${digits}    1
+    Should Be Equal As Integers    ${digits}[0]    ${quantity}
+    Amount Should Be    ${row}/td[@class="item_cost"]/div[@class="view"]    ${unit_price}
+    Amount Should Be    ${row}/td[@class="line_cost"]/div[@class="view"]/span[contains(@class,"amount")][1]    ${line_total}
+
+Order Totals Should Be
+    [Arguments]    ${subtotal}    ${discount}    ${total}
+    Amount Should Be    xpath://table[@class="wc-order-totals"]//tr[td[normalize-space()="Items Subtotal:"]]/td[@class="total"]    ${subtotal}
+    IF    float($discount) > 0
+        Amount Should Be    xpath://table[@class="wc-order-totals"]//tr[td[normalize-space()="Discount:"]]/td[@class="total"]    ${discount}
+    ELSE
+        Page Should Not Contain Element    xpath://table[@class="wc-order-totals"]//tr[td[normalize-space()="Discount:"]]
+    END
+    Amount Should Be    xpath://table[@class="wc-order-totals"]//tr[td[normalize-space()="Order Total:"]]/td[@class="total"]    ${total}
 
 Product Stock Should Be
     [Arguments]    ${product_id}    ${expected}

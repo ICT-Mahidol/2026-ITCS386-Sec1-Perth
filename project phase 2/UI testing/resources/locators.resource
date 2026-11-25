@@ -44,9 +44,12 @@ ${PRODUCT_PRICE}           xpath:(//div[contains(concat(' ',normalize-space(@cla
 ${PRODUCT_IN_STOCK}        css:p.stock.in-stock
 ${QUANTITY_INPUT}          css:form.cart input.qty
 ${ADD_TO_CART}             css:form.cart button[name="add-to-cart"]
+${ADD_TO_CART_SUCCESS}     css:.woocommerce-message, .wc-block-components-notice-banner.is-success
 ${NO_PRODUCTS_FOUND}       css:.woocommerce-info, .woocommerce-no-products-found
 # Listing cards are block markup on this shop: li.wc-block-product.product > h2.wp-block-post-title > a
-${PRODUCT_CARDS}           css:li.product
+${PRODUCT_CARDS}           css:main li.product
+${CATALOG_ORDER}           css:select[name="orderby"]
+${CATALOG_NEXT}            css:main a.wp-block-query-pagination-next
 
 # --- cart ---
 ${CART_FORM}               css:.wc-block-cart-items, form.woocommerce-cart-form

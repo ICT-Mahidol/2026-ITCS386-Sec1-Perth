@@ -23,12 +23,18 @@ Start Test
 
 End Test
     [Documentation]    Move this test's own products and coupons to the trash, then close both browsers.
+    Run Keyword If Test Failed    Run Keyword And Ignore Error    Log Last Page
     Run Keyword And Ignore Error    Run Keyword If Test Failed    Log Page Structure
     FOR    ${post_id}    IN    @{CLEANUP_IDS}
-        Run Keyword And Ignore Error    Staff Trashes Post    ${post_id}
+        ${status}    ${message}=    Run Keyword And Ignore Error    Staff Trashes Post    ${post_id}
+        IF    $status == 'FAIL'    Log    Cleanup did not finish for post ${post_id}: ${message}    WARN
     END
     Close All Browsers
 
+Log Last Page
+    [Documentation]    Log the page path/title without query strings or form values when a browser step fails.
+    ${page}=    Execute Javascript    return JSON.stringify({path:location.protocol+'//'+location.host+location.pathname,title:document.title});
+    Log    Last browser page: ${page}    WARN
 Log Page Structure
     [Documentation]    Record DOM structure for debugging without reading form values or URL query parameters.
     ${structure}=    Execute Javascript
@@ -62,7 +68,18 @@ Open Customer Browser
 
 Wait For Shop
     [Documentation]    Wait until the grey loading layer that WooCommerce puts over the page is gone.
-    Wait Until Page Does Not Contain Element    ${LOADING_LAYER}
+    ${selector}=    Remove String    ${LOADING_LAYER}    css:
+    Wait For Condition    return [...document.querySelectorAll('${selector}')].every(e => !e.getClientRects().length);
+
+Amount Should Be
+    [Documentation]    Compare one displayed monetary amount exactly with Decimal (currency/sign excluded).
+    [Arguments]    ${locator}    ${expected}
+    ${text}=    Get Text    ${locator}
+    ${matches}=    Get Regexp Matches    ${text}    [0-9]+(?:,[0-9]{3})*(?:\\.[0-9]+)?
+    Length Should Be    ${matches}    1    msg=Expected one amount at ${locator}, got: ${text}
+    ${actual}=    Evaluate    decimal.Decimal($matches[0].replace(',', ''))    modules=decimal
+    ${wanted}=    Evaluate    decimal.Decimal(str($expected))    modules=decimal
+    Should Be Equal    ${actual}    ${wanted}    msg=Wrong amount at ${locator}: ${text}
 
 Step Screenshot
     [Arguments]    ${name}
